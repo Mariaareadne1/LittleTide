@@ -9,6 +9,7 @@ struct LittleTideApp: App {
 
     init() {
         FontRegistry.registerBundledFonts()
+        BrandAppearance.apply()
         _model = State(initialValue: AppEnvironment.makeModel())
     }
 

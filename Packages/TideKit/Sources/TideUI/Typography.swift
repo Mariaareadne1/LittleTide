@@ -3,10 +3,11 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Little Tide's semantic type system. Serif (brand face) for identity and headline tide
-/// facts; SF Pro for everything functional. Use `.typeStyle(_:)` rather than `.font(_:)`.
+/// Little Tide's semantic type system, all in Outfit (see `BrandFont`): light, round and
+/// calm, with hierarchy from size and colour rather than weight. Use `.typeStyle(_:)`
+/// rather than `.font(_:)`.
 public enum TypeStyle: CaseIterable, Sendable {
-    // Serif
+    // Display
     case brand
     case heroLocation
     case heroTideTime
@@ -16,7 +17,7 @@ public enum TypeStyle: CaseIterable, Sendable {
     case widgetHeroSmall
     case widgetHeroMedium
     case widgetPlace
-    // SF Pro
+    // Text
     case body
     case bodyEmphasis
     case data
@@ -30,9 +31,8 @@ public enum TypeStyle: CaseIterable, Sendable {
     struct Spec {
         let size: CGFloat
         let textStyle: Font.TextStyle
-        var serifWeight: Double? = nil
-        var italic = false
-        var sansWeight: Font.Weight = .regular
+        /// Outfit's weight axis: 300 light, 400 regular, 500 medium.
+        var weight: Double = 400
         var tracking: CGFloat = 0
         var lineSpacing: CGFloat = 0
         var tabular = false
@@ -42,28 +42,26 @@ public enum TypeStyle: CaseIterable, Sendable {
 
     var spec: Spec {
         switch self {
-        case .brand: return Spec(size: 27, textStyle: .title2, serifWeight: 420, tracking: -0.3)
-        case .heroLocation: return Spec(size: 40, textStyle: .largeTitle, serifWeight: 360, tracking: -0.8, lineSpacing: -2)
-        case .heroTideTime: return Spec(size: 33, textStyle: .title, serifWeight: 430, tracking: -0.5, tabular: true)
-        case .sectionHeading: return Spec(size: 25, textStyle: .title2, serifWeight: 400, tracking: -0.3)
-        case .eventTitle: return Spec(size: 20, textStyle: .title3, serifWeight: 420)
-        case .placeTitleCompact: return Spec(size: 19, textStyle: .headline, serifWeight: 420)
-        case .widgetHeroSmall: return Spec(size: 27, textStyle: .title, serifWeight: 460, tracking: -0.4, tabular: true, scales: false)
-        case .widgetHeroMedium: return Spec(size: 28, textStyle: .title, serifWeight: 440, tracking: -0.4, tabular: true, scales: false)
-        case .widgetPlace: return Spec(size: 15, textStyle: .subheadline, serifWeight: 440, scales: false)
-        case .body: return Spec(size: 15, textStyle: .subheadline, lineSpacing: 2)
-        case .bodyEmphasis: return Spec(size: 15, textStyle: .subheadline, sansWeight: .semibold)
-        case .data: return Spec(size: 16, textStyle: .callout, sansWeight: .medium, tabular: true)
-        case .label: return Spec(size: 13, textStyle: .footnote, sansWeight: .medium)
-        case .regionLabel: return Spec(size: 13, textStyle: .footnote, sansWeight: .medium)
-        case .metadata: return Spec(size: 12, textStyle: .caption, tabular: true)
-        case .chartLabel: return Spec(size: 11, textStyle: .caption2, sansWeight: .medium, tabular: true)
-        case .widgetSecondary: return Spec(size: 12, textStyle: .caption, sansWeight: .medium, tabular: true, scales: false)
-        case .widgetMicro: return Spec(size: 11, textStyle: .caption2, sansWeight: .medium, scales: false)
+        case .brand: return Spec(size: 24, textStyle: .title2, weight: 450, tracking: -0.2)
+        case .heroLocation: return Spec(size: 40, textStyle: .largeTitle, weight: 350, tracking: -0.8, lineSpacing: -2)
+        case .heroTideTime: return Spec(size: 34, textStyle: .title, weight: 400, tracking: -0.6, tabular: true)
+        case .sectionHeading: return Spec(size: 22, textStyle: .title2, weight: 450, tracking: -0.2)
+        case .eventTitle: return Spec(size: 18, textStyle: .title3, weight: 400)
+        case .placeTitleCompact: return Spec(size: 18, textStyle: .headline, weight: 450)
+        case .widgetHeroSmall: return Spec(size: 27, textStyle: .title, weight: 450, tracking: -0.4, tabular: true, scales: false)
+        case .widgetHeroMedium: return Spec(size: 28, textStyle: .title, weight: 450, tracking: -0.4, tabular: true, scales: false)
+        case .widgetPlace: return Spec(size: 15, textStyle: .subheadline, weight: 500, scales: false)
+        case .body: return Spec(size: 15, textStyle: .subheadline, weight: 350, lineSpacing: 2)
+        case .bodyEmphasis: return Spec(size: 15, textStyle: .subheadline, weight: 500)
+        case .data: return Spec(size: 16, textStyle: .callout, weight: 450, tabular: true)
+        case .label: return Spec(size: 14, textStyle: .footnote, weight: 450)
+        case .regionLabel: return Spec(size: 14, textStyle: .footnote, weight: 450)
+        case .metadata: return Spec(size: 13, textStyle: .caption, weight: 450, tabular: true)
+        case .chartLabel: return Spec(size: 11, textStyle: .caption2, weight: 500, tabular: true)
+        case .widgetSecondary: return Spec(size: 12, textStyle: .caption, weight: 500, tabular: true, scales: false)
+        case .widgetMicro: return Spec(size: 11, textStyle: .caption2, weight: 500, scales: false)
         }
     }
-
-    public var isSerif: Bool { spec.serifWeight != nil }
 
     /// The point size after Dynamic Type scaling.
     public func scaledSize(for dynamicType: DynamicTypeSize) -> CGFloat {
@@ -79,32 +77,19 @@ public enum TypeStyle: CaseIterable, Sendable {
 
     public func font(for dynamicType: DynamicTypeSize = .large) -> Font {
         let spec = spec
-        let size = scaledSize(for: dynamicType)
-        var font: Font
-        if let weight = spec.serifWeight {
-            font = serifFont(size: size, weight: weight, dynamicType: dynamicType)
-        } else if spec.scales {
-            // Native text styles: SF Pro with system Dynamic Type behaviour.
-            font = .system(spec.textStyle, design: .default, weight: spec.sansWeight)
-        } else {
-            font = .system(size: size, weight: spec.sansWeight)
-        }
-        if spec.tabular { font = font.monospacedDigit() }
-        return font
-    }
-
-    private func serifFont(size: CGFloat, weight: Double, dynamicType: DynamicTypeSize) -> Font {
-        let spec = spec
         #if canImport(UIKit)
-        if spec.scales {
-            let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicType))
-            if let font = SerifFactory.dynamicFont(baseSize: spec.size, scaledSize: size, weight: weight, italic: spec.italic,
-                                                   textStyle: UIFont.TextStyle(spec.textStyle), traits: traits) {
-                return font
-            }
+        let traits = spec.scales ? UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicType)) : nil
+        let textStyle = UIFont.TextStyle(spec.textStyle)
+        if spec.scales, let font = BrandFont.dynamicUIFont(baseSize: spec.size, weight: spec.weight, tabular: spec.tabular,
+                                                          textStyle: textStyle, traits: traits) {
+            return Font(font)
         }
         #endif
-        return SerifFactory.font(size: size, weight: weight, italic: spec.italic)
+        if let ct = BrandFont.ctFont(size: scaledSize(for: dynamicType), weight: spec.weight, tabular: spec.tabular) {
+            return Font(ct)
+        }
+        let fallback = BrandFont.fallback(size: scaledSize(for: dynamicType), weight: spec.weight)
+        return spec.tabular ? fallback.monospacedDigit() : fallback
     }
 }
 
@@ -125,6 +110,33 @@ extension View {
     /// Applies a semantic Little Tide text style (font, tracking, leading).
     public func typeStyle(_ style: TypeStyle) -> some View {
         modifier(TypeStyleModifier(style: style))
+    }
+
+    /// Sets Outfit as the default face for text that has no style of its own (system
+    /// controls, list labels, footers), following Dynamic Type.
+    public func brandDefaultFont() -> some View {
+        modifier(BrandDefaultFont())
+    }
+}
+
+private struct BrandDefaultFont: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var dynamicType
+
+    func body(content: Content) -> some View {
+        content.font(TypeStyle.bodyDefault(for: dynamicType))
+    }
+}
+
+extension TypeStyle {
+    /// Outfit at the system body size, for text without a semantic style.
+    static func bodyDefault(for dynamicType: DynamicTypeSize) -> Font {
+        #if canImport(UIKit)
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicType))
+        if let font = BrandFont.dynamicUIFont(baseSize: 17, weight: 400, tabular: false, textStyle: .body, traits: traits) {
+            return Font(font)
+        }
+        #endif
+        return .body
     }
 }
 

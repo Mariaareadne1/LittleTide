@@ -92,3 +92,28 @@ onboarding caption pill.
   re-captured.
 - `AccessibilityAuditTests` on "LittleTide QA 17 Pro": first run hit "Audit failed to complete
   in time" on `testHomeCurveAudit` (an XCTest timeout, no finding); re-run 4/4 passed.
+
+## Frosted glass and Outfit (2026-12-12)
+Every panel, button and sheet moved from the in-shader refractive glass to one frosted
+material (`FrostedGlass.swift`), and all type moved to Outfit (OFL 1.1, replacing
+Newsreader + SF Pro). Executed on this change:
+
+| Command | Result |
+|---|---|
+| `cd Packages/TideKit && swift test` | **89 tests passed** |
+| Full app suite on QA 17 Pro (`… -derivedDataPath build/DDQA test`) | **TEST SUCCEEDED**: unit tests incl. new `TypographyTests` (Outfit registers, weight axis applies, styles scale), 19 UI tests with 4 opt-in skipped, 0 failures; all four measured-contrast audits pass |
+| `-only-testing:LittleTideUITests/AccessibilityAuditTests` on QA SE | **4/4 passed** after the contrast fixes below |
+| `-only-testing:LittleTideUITests/LittleTideUITests` on QA 17 Pro Max | **11/11 passed**; the six 6.9" App Store screenshots were re-exported from this run |
+
+Found and fixed along the way:
+- The first frost passed on the 17 Pro but failed 28 contrast checks on the SE (thin 13 pt
+  secondary text on a lighter sheet). The sheet veil went to 0.92, dark `inkSoft` to
+  `#D2D7D1`, `metadata` to weight 450; the SE rows now measure 5.3–6.1:1.
+- "Highs and lows" measured 4.27:1 in `onArtSoft`; it now uses `onArt`.
+- Two search journeys typed before the sheet's field had focus ("Neither element nor any
+  descendant has keyboard focus"), intermittently. The tests now wait for
+  `hasKeyboardFocus` and re-tap if needed.
+
+Not verified: Home Screen and Lock Screen widgets were not re-captured (they use the same
+type styles; the opt-in widget test was not run), the system red "Clear saved predictions"
+in Settings is not measured by the audit, and nothing was checked on a physical device.

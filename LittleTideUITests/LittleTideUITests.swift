@@ -19,6 +19,18 @@ final class LittleTideUITests: XCTestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 
+    /// Taps the field until it owns keyboard focus. The sheet can still be settling on the
+    /// first tap, and a hardware keyboard hides the on-screen one, so focus is the signal.
+    private func focus(_ field: XCUIElement) {
+        let focused = NSPredicate(format: "hasKeyboardFocus == true")
+        for _ in 0..<3 {
+            field.tap()
+            let wait = XCTNSPredicateExpectation(predicate: focused, object: field)
+            if XCTWaiter.wait(for: [wait], timeout: 2) == .completed { return }
+        }
+        XCTFail("Search field never took keyboard focus")
+    }
+
     private func byID(_ app: XCUIApplication, _ id: String) -> XCUIElement {
         app.descendants(matching: .any)[id]
     }
@@ -41,7 +53,7 @@ final class LittleTideUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Featured coasts"].exists || app.otherElements["Featured coasts"].exists)
         snapshot(app, "02-search-featured")
 
-        search.tap()
+        focus(search)
         search.typeText("zzqx beach")
         XCTAssertTrue(app.staticTexts["No station matches “zzqx beach”"].waitForExistence(timeout: 5))
         snapshot(app, "03-search-no-match")
@@ -64,7 +76,8 @@ final class LittleTideUITests: XCTestCase {
         app.buttons["changeCoast"].tap()
         XCTAssertTrue(app.buttons["currentStation-9410840"].waitForExistence(timeout: 5))
         let search = app.searchFields.firstMatch
-        search.tap()
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        focus(search)
         search.typeText("king harbor")
         let kingHarbor = app.buttons["station-9410738"]
         XCTAssertTrue(kingHarbor.waitForExistence(timeout: 5))

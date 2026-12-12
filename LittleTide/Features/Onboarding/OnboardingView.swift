@@ -2,10 +2,9 @@ import SwiftUI
 import TideKit
 import TideUI
 
-/// First launch: one painted coast, one glass card, one action.
+/// First launch: one painted coast, one frosted card, one action.
 struct OnboardingView: View {
     let onChooseCoast: () -> Void
-    @State private var panels: [GlassPanel] = []
 
     var body: some View {
         GeometryReader { proxy in
@@ -29,12 +28,8 @@ struct OnboardingView: View {
                         Text("Original illustration")
                             .typeStyle(.metadata)
                             .foregroundStyle(Palette.onArt)
-                            // A tight deep-teal halo keeps small type above 4.5:1 while the
-                            // painted water animates behind the glass.
-                            .shadow(color: Palette.oceanDeep.opacity(0.9), radius: 1.5)
-                            .shadow(color: Palette.oceanDeep.opacity(0.6), radius: 4)
                             .padding(.horizontal, 10).padding(.vertical, 5)
-                            .liquidGlass(cornerRadius: 999, kind: .button)
+                            .frostedGlass(cornerRadius: 999, frost: .caption)
                     }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
@@ -43,16 +38,14 @@ struct OnboardingView: View {
                         .padding(.bottom, max(proxy.safeAreaInsets.bottom, 16) + 16)
                 }
                 .frame(minHeight: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom, alignment: .top)
-                // The painting spans the whole page, so every glass panel has art to refract.
+                // The painting spans the whole page, so every frosted panel has art behind it.
                 .background {
                     GeometryReader { inner in
                         PaintedCoastView(scene: .eastCoast, level: 0.45,
                                          scrim: SceneScrim(topEnd: proxy.safeAreaInsets.top + 140, bottomStart: inner.size.height * 0.48,
-                                                           topAlpha: 0.85, bottomAlpha: 0.9),
-                                         panels: panels)
+                                                           topAlpha: 0.85, bottomAlpha: 0.9))
                     }
                 }
-                .glassStage("onboardingGlass") { panels = $0 }
             }
             .ignoresSafeArea(edges: [.top, .bottom])
         }
@@ -87,7 +80,7 @@ struct OnboardingView: View {
                 .frame(maxWidth: .infinity)
         }
         .padding(24)
-        .liquidGlass(cornerRadius: 32, kind: .card)
+        .frostedGlass(cornerRadius: 32)
         .padding(.horizontal, 14)
     }
 }

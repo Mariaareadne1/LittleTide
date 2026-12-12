@@ -78,7 +78,7 @@ struct CoastStateView: View {
             Button(action: chooseAnother) {
                 Text("Choose another coast").typeStyle(.bodyEmphasis).padding(.horizontal, 18).frame(minHeight: 44)
             }
-            .buttonStyle(OceanGlassButtonStyle())
+            .buttonStyle(FrostedButtonStyle())
             .foregroundStyle(Palette.onArt)
         }
     }

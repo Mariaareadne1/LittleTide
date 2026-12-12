@@ -14,7 +14,7 @@ public enum Palette {
     /// Deep ink. Primary text.
     public static let ink = dynamic(light: 0x24383C, dark: 0xEAE5DA)
     /// Softer ink for secondary text (≥ 4.5:1 on paper in both modes).
-    public static let inkSoft = dynamic(light: 0x405255, dark: 0xBEC3BD)
+    public static let inkSoft = dynamic(light: 0x405255, dark: 0xD2D7D1)
     /// Driftwood sand. Beach band in the illustration, hairlines.
     public static let sand = dynamic(light: 0xCEBEA8, dark: 0x6E6253)
     // MARK: Ocean theme (home screen and widgets sit on painted water)
@@ -30,8 +30,15 @@ public enum Palette {
     /// Selection marker on teal.
     public static let coral = Color(red: 0.98, green: 0.69, blue: 0.53)
 
-    /// Teal-black used for glass shadows.
-    public static let glassShadow = dynamic(light: 0x0F3B47, dark: 0x000000)
+    /// The sea-green veil inside frosted glass: keeps the coast's colour, not a grey haze.
+    public static let frostTint = Color(red: 0.16, green: 0.47, blue: 0.5)
+
+    /// Links, toggles and controls inside frosted sheets: the colour of lit foam.
+    public static let seafoam = Color(red: 0.6, green: 0.88, blue: 0.84)
+
+    /// Row ground inside frosted sheets: a faint lift off the frosted background.
+    public static let sheetRow = Color.white.opacity(0.07)
+
     /// Light veil laid behind text that sits directly on the painted sky.
     public static let skyVeil = dynamic(light: 0xF4F1E9, dark: 0x0F1A22)
 

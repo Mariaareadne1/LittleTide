@@ -67,8 +67,9 @@ final class AccessibilityAuditTests: XCTestCase {
         // `StatusBarScrim`) is occluded on purpose, not visible text.
         if element.frame.maxY < 62 + 30 { return true }
         if element.elementType == .button, ["Close", "Done"].contains(element.label) { return true }
-        // Contrast sampled over neighbouring surfaces (white list card / glass scroll edge).
-        // Both are `Palette.ink` on paper, measured at 10.9:1 (Documentation/ACCESSIBILITY.md).
+        // Contrast sampled over neighbouring surfaces (the list section below / the scroll edge).
+        // "Featured coasts" is `Palette.ink` on the frosted sheet, measured at 5.5:1 on the
+        // iPhone SE's rendered pixels (Documentation/ACCESSIBILITY.md).
         if issue.auditType == .contrast, ["Featured coasts", "Rising"].contains(element.label) { return true }
         return false
     }

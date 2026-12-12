@@ -14,6 +14,7 @@ struct RootView: View {
                 OnboardingView { isChoosingCoast = true }
             }
         }
+        .brandDefaultFont()
         .sheet(isPresented: $isChoosingCoast) {
             CoastSearchView()
         }

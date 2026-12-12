@@ -123,21 +123,7 @@ final class LayerCache: @unchecked Sendable {
 }
 #endif
 
-/// A liquid-glass panel rendered by the scene shader (so it refracts the painting).
-public struct GlassPanel: Equatable, Sendable {
-    public enum Kind: Float, Sendable { case card = 0, button = 1 }
-    public var frame: CGRect
-    public var cornerRadius: CGFloat
-    public var kind: Kind
-
-    public init(frame: CGRect, cornerRadius: CGFloat, kind: Kind) {
-        self.frame = frame
-        self.cornerRadius = cornerRadius
-        self.kind = kind
-    }
-}
-
-/// Legibility scrims baked into the scene, so glass refracts them instead of being dimmed.
+/// Legibility scrims baked into the scene, so frosted panels blur them along with the art.
 public struct SceneScrim: Equatable, Sendable {
     public var topEnd: CGFloat
     public var bottomStart: CGFloat
@@ -163,21 +149,18 @@ public struct PaintedCoastView: View {
     let level: Double
     let mode: Mode
     let scrim: SceneScrim
-    let panels: [GlassPanel]
     /// False while the scene is scrolled out of view, so it stops redrawing.
     let isAnimating: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
-    public init(scene: PaintedScene, level: Double, mode: Mode = .coast, scrim: SceneScrim = .none, panels: [GlassPanel] = [],
+    public init(scene: PaintedScene, level: Double, mode: Mode = .coast, scrim: SceneScrim = .none,
                 isAnimating: Bool = true) {
         self.isAnimating = isAnimating
         self.scene = scene
         self.level = level
         self.mode = mode
         self.scrim = scrim
-        self.panels = panels
     }
 
     public var body: some View {
@@ -189,14 +172,12 @@ public struct PaintedCoastView: View {
             let image = Image(uiImage: atlas)
             let underwater: Float = mode == .underwater ? 1 : 0
             let scrim = scrim
-            // Under Reduce Transparency the glass is drawn as opaque surfaces by SwiftUI instead.
-            let panelData = reduceTransparency ? [Float(0)] : Self.encode(panels)
             TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion || !isAnimating || scenePhase != .active)) { context in
                 let time = Float(context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3600))
                 Rectangle()
                     .visualEffect { content, proxy in
                         content.colorEffect(Self.shader(look: look, size: proxy.size, level: level, time: time, motion: motion, atlas: image,
-                                                        underwater: underwater, scrim: scrim, panels: panelData))
+                                                        underwater: underwater, scrim: scrim))
                     }
             }
             .accessibilityElement()
@@ -210,18 +191,8 @@ public struct PaintedCoastView: View {
         #endif
     }
 
-    /// Pure, so it can be built inside SwiftUI's nonisolated `visualEffect` closure.
-    static func encode(_ panels: [GlassPanel]) -> [Float] {
-        var data: [Float] = [Float(min(panels.count, 8))]
-        for panel in panels.prefix(8) {
-            data += [Float(panel.frame.midX), Float(panel.frame.midY), Float(panel.frame.width / 2), Float(panel.frame.height / 2),
-                     Float(panel.cornerRadius), panel.kind.rawValue, 0, 0]
-        }
-        return data
-    }
-
     private nonisolated static func shader(look: PaintedScene.Look, size: CGSize, level: Float, time: Float, motion: Float, atlas: Image,
-                                           underwater: Float, scrim: SceneScrim, panels: [Float]) -> Shader {
+                                           underwater: Float, scrim: SceneScrim) -> Shader {
         ShaderLibrary.bundle(.module).tideScene(
             .float2(size), .float(look.aspect), .float(level), .float(time), .float(motion),
             .image(atlas),
@@ -230,8 +201,7 @@ public struct PaintedCoastView: View {
             .float3(look.foam.x, look.foam.y, look.foam.z),
             .float(look.wetDarkening),
             .float(underwater),
-            .float4(Float(scrim.topEnd), Float(scrim.bottomStart), scrim.topAlpha, scrim.bottomAlpha),
-            .floatArray(panels)
+            .float4(Float(scrim.topEnd), Float(scrim.bottomStart), scrim.topAlpha, scrim.bottomAlpha)
         )
     }
 }

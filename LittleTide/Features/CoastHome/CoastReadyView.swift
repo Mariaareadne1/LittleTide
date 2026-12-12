@@ -15,7 +15,6 @@ struct CoastReadyView: View {
     let showSource: () -> Void
 
     @Environment(AppModel.self) private var model
-    @State private var detailPanels: [GlassPanel] = []
 
     private var timeZone: TimeZone { format.timeZone }
     private var today: DateInterval { StationDay.dayInterval(containing: now, timeZone: timeZone) }
@@ -43,26 +42,25 @@ struct CoastReadyView: View {
                     selection = event.date
                 }
                 .padding(.horizontal, 18).padding(.vertical, 8)
-                .oceanGlass(cornerRadius: 24)
+                .frostedGlass(cornerRadius: 24)
                 .padding(.top, 24)
                 SourceFooter(station: station, forecast: forecast, now: now, format: format, action: showSource)
                     .padding(18)
-                    .oceanGlass(cornerRadius: 24)
+                    .frostedGlass(cornerRadius: 24)
                     .padding(.top, 16)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 36)
             .background {
-                // Deep water beneath the details, so their glass refracts painted water too.
+                // Deep water beneath the details, so their frosted panels blur painted water too.
                 if let scene = PaintedScene(region: CoastRegion(station: station)) {
                     // Extends past the content so over-scroll and the home indicator area
                     // show painted water rather than a flat band.
-                    PaintedCoastView(scene: scene, level: 0.5, mode: .underwater, panels: detailPanels,
+                    PaintedCoastView(scene: scene, level: 0.5, mode: .underwater,
                                      isAnimating: layout.areDetailsVisible)
                         .padding(.bottom, -400)
                 }
             }
-            .glassStage("detailsGlass") { detailPanels = $0 }
         }
     }
 
@@ -111,7 +109,7 @@ struct CoastReadyView: View {
                     } label: {
                         Text("Now").typeStyle(.bodyEmphasis).padding(.horizontal, 18).frame(minHeight: 44)
                     }
-                    .buttonStyle(OceanGlassButtonStyle())
+                    .buttonStyle(FrostedButtonStyle())
                     .foregroundStyle(Palette.onArt)
                     .accessibilityHint("Returns the timeline to the current time.")
                     .accessibilityIdentifier("nowButton")
@@ -189,7 +187,7 @@ private struct CoastWindow: View {
                 .foregroundStyle(Palette.onArt)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 10).padding(.vertical, 4)
-                .background(Palette.oceanDeep.opacity(0.78), in: .capsule)
+                .frostedGlass(cornerRadius: 999, frost: .caption)
                 .padding(10)
         }
         // Grows with large text so the caption is never cut.
@@ -236,7 +234,7 @@ private struct DayPager: View {
         }
         .font(.system(size: 14, weight: .medium))
         .foregroundStyle(Palette.onArt)
-        .liquidGlass(cornerRadius: 999, kind: .button)
+        .frostedGlass(cornerRadius: 999, frost: .control)
     }
 }
 

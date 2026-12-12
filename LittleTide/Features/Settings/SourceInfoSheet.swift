@@ -12,6 +12,7 @@ struct SourceInfoSheet: View {
     var body: some View {
         NavigationStack {
             List {
+                Group {
                 Section("Station") {
                     LabeledContent("Name", value: station.noaaName)
                     LabeledContent("NOAA station ID", value: station.id)
@@ -47,13 +48,18 @@ struct SourceInfoSheet: View {
                 Section("Illustration") {
                     Text("The coast picture is an original illustration representative of \(CoastRegion(station: station).illustrationDescription.lowercased()). It is not a photograph of this station or a live view. Its waterline moves within the day’s predicted range for visual storytelling only.")
                 }
+                }
+                .listRowBackground(Palette.sheetRow)
             }
+            .scrollContentBackground(.hidden)
             .navigationTitle("About this prediction")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
+        .frostedSheet()
+        .brandDefaultFont()
     }
 
     private func referenceName(_ id: String) -> String {

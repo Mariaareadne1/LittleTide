@@ -107,7 +107,7 @@ struct DayEventsList: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Highs and lows")
                 .typeStyle(.regionLabel)
-                .foregroundStyle(Palette.onArtSoft)
+                .foregroundStyle(Palette.onArt)
                 .padding(.bottom, 6)
                 .accessibilityAddTraits(.isHeader)
             if events.isEmpty {

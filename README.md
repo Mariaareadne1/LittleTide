@@ -8,7 +8,7 @@ Home Screen and Lock Screen widgets, and in a day of tide you can explore with a
 - A 15-minute predicted curve where NOAA publishes one. Subordinate stations show only their
   published highs and lows, with nothing invented in between.
 - Original painted coasts (three regional scenes) rendered by a Metal shader whose waterline
-  follows the predicted level, with liquid glass that refracts the painting. Labeled as
+  follows the predicted level, under frosted-glass panels set in Outfit. Labeled as
   illustrations, never as live views.
 - Recent coasts one tap away; widgets for the Home Screen (small, medium) and Lock Screen
   (inline, circular, rectangular).
@@ -74,7 +74,7 @@ Release builds exclude this code.
 LittleTide/            app: App/, Features/{Onboarding,CoastSearch,CoastHome,TideTimeline,Settings}, UITestSupport/ (DEBUG)
 LittleTideWidgets/     WidgetKit extension (small, medium, Lock Screen inline/circular/rectangular)
 Packages/TideKit/      TideKit: Domain, Data (NOAA client, cache, repository, catalog), TideEngine, Shared
-                       TideUI: palette, type, liquid glass, painted coast + TideScene.metal, widget faces
+                       TideUI: palette, type (Outfit), frosted glass, painted coast + TideScene.metal, widget faces
                        ArtForge: generates the painted scenes and widget snapshots
                        CatalogBuilder: regenerates stations.json from NOAA metadata
 LittleTideTests/       app unit tests      LittleTideUITests/   UI + Home Screen tests

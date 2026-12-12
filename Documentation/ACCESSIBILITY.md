@@ -76,6 +76,17 @@ Documented exclusions:
 - The onboarding "Original illustration" pill measured 4.53–4.66:1. That was too close to
   4.5:1 while the water animates behind it, so it gained a tight halo.
 
+## Frosted glass and Outfit (2026-12-12)
+- Panels and sheets are a system material under a sea-green or deep-teal veil
+  (`FrostedGlass.swift`); the veils were raised until the pixel-measured audit passed on
+  iPhone 17 Pro and iPhone SE: card 0.38, control 0.36, sheet 0.92, caption 0.72.
+- Sheets render in dark appearance, so `ink` and `inkSoft` turn light. Dark `inkSoft` was
+  raised to `#D2D7D1`, and `metadata` to weight 450, because thin 13 pt strokes measured
+  just under 4.5:1 at the SE's 2× scale. Sheet rows measure 5.3–6.1:1 on the SE.
+- "Highs and lows" now uses full `onArt` (it measured 4.27:1 in `onArtSoft`).
+- The "Featured coasts" exclusion was re-measured on the frosted sheet: 5.5:1.
+- Not measured by the audit: the system red "Clear saved predictions" button in Settings.
+
 ## Not yet verified
 On-device VoiceOver, haptics and Switch Control. The simulator has no haptics, and VoiceOver
 was checked through the accessibility tree rather than by listening.

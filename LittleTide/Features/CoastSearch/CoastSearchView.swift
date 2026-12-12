@@ -29,6 +29,8 @@ struct CoastSearchView: View {
                 StateStationList(state: state, onPick: pick)
             }
         }
+        .frostedSheet()
+        .brandDefaultFont()
         .task {
             await model.loadCatalogIfNeeded()
             if search == nil { search = CoastSearchModel { [model] in model.catalog } }
@@ -41,7 +43,7 @@ struct CoastSearchView: View {
         List {
             switch search.phase {
             case .browsing:
-                browseSections
+                browseSections.listRowBackground(Palette.sheetRow)
             case .searching:
                 HStack { Spacer(); ProgressView(); Spacer() }
                     .listRowBackground(Color.clear)
@@ -49,6 +51,7 @@ struct CoastSearchView: View {
             case let .results(stations):
                 Section {
                     ForEach(stations) { StationRow(station: $0, onPick: pick) }
+                        .listRowBackground(Palette.sheetRow)
                 } footer: {
                     Text("Results are NOAA tide-prediction stations — harbors, piers and inlets — not individual beaches.")
                 }
@@ -59,7 +62,6 @@ struct CoastSearchView: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
-        .background(Palette.paper)
         .searchable(text: $search.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Town, bay, state or station ID")
         .autocorrectionDisabled()
     }
@@ -113,8 +115,9 @@ private struct StateStationList: View {
         let stations = (model.catalog?.stations ?? [])
             .filter { $0.state == state }
             .sorted { $0.displayName.title < $1.displayName.title }
-        List(stations) { StationRow(station: $0, onPick: onPick) }
+        List(stations) { StationRow(station: $0, onPick: onPick).listRowBackground(Color.clear) }
             .listStyle(.plain)
+            .scrollContentBackground(.hidden)
             .navigationTitle(USStates.names[state] ?? state)
     }
 }

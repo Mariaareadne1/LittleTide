@@ -12,6 +12,7 @@ struct SettingsView: View {
         @Bindable var model = model
         NavigationStack {
             Form {
+                Group {
                 Section("Coast") {
                     if let station = model.station {
                         LabeledContent(station.displayName.title, value: "Station \(station.id)")
@@ -50,7 +51,10 @@ struct SettingsView: View {
                     Link("Support & feedback", destination: LegalText.supportURL)
                     LabeledContent("Version", value: Bundle.main.versionString)
                 }
+                }
+                .listRowBackground(Palette.sheetRow)
             }
+            .scrollContentBackground(.hidden)
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -63,6 +67,8 @@ struct SettingsView: View {
                 Text("Little Tide will download new predictions from NOAA. Your chosen coast is kept.")
             }
         }
+        .frostedSheet()
+        .brandDefaultFont()
     }
 }
 
@@ -97,6 +103,7 @@ struct WidgetGuideView: View {
                 LockScreenPreview(content: content)
                     .listRowBackground(Color.clear)
             }
+            Group {
             Section {
                 Text("Little Tide can’t add widgets for you, but it only takes a moment:")
                 Label("Touch and hold an empty area of your Home Screen until the apps jiggle.", systemImage: "1.circle")
@@ -109,7 +116,10 @@ struct WidgetGuideView: View {
                 Text("Widgets show your chosen coast. They update from saved predictions through the day; iOS decides exactly when they refresh, so open the app if the widget asks you to.")
                     .foregroundStyle(.secondary)
             }
+            }
+            .listRowBackground(Palette.sheetRow)
         }
+        .scrollContentBackground(.hidden)
         .navigationTitle("Add a widget")
     }
 }
@@ -155,7 +165,6 @@ struct LegalTextView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
         }
-        .background(Palette.paper)
         .navigationTitle(title)
     }
 }

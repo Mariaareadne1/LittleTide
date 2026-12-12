@@ -1,8 +1,8 @@
 # Little Tide: design-engineering case study
 
 A design-led iPhone utility for people who feel connected to a particular stretch of US
-coast: a painted aerial coast whose water follows NOAA's predicted tide, liquid glass that
-bends the painting, and Home Screen and Lock Screen widgets.
+coast: a painted aerial coast whose water follows NOAA's predicted tide, frosted-glass
+panels over the painting, and Home Screen and Lock Screen widgets.
 
 ## Context and problem
 Tide information is genuinely useful, and good tide apps exist. Tide Guide is a polished,
@@ -27,15 +27,18 @@ at this hour, without giving up accuracy or honesty? (`Documentation/COMPETITORS
 | Reconstruction | Aerial painted coasts from an approved reference: ArtForge height fields, Metal tide shader, three regions | `Documentation/Design/reconstruction/` |
 | Liquid glass | glass-studies optical model ported into the shader so glass refracts the painting; people and boats placed where the tide stays truthful | `reconstruction/m3-*.jpg` |
 | Refinement (this brief) | Baseline audit and scorecard, regional NOAA fixtures, staleness on the first screen, recent coasts, coast window synced to scrubbing, Lock Screen widgets, AX-XXL and iPhone SE layouts, rendering pause | `Documentation/Baseline/`, `Documentation/Design/refinement/` |
+| Frosted glass and Outfit | The refractive shader glass read as heavy bubbles; every panel and sheet moved to one frosted material with a sea-green veil, and all type to Outfit, after the owner's frosted-glass references | `Documentation/AppStore/6.9in/` |
 
 ## Design decisions worth explaining
 - **Why paint instead of photographs?** Photography needs per-image licensing and can't
   show low and high water from the same viewpoint. A generated height field can: the shader
   floods the same terrain to any predicted level, so the picture changes for a reason.
-- **Why glass in the shader?** SwiftUI materials blur whatever is behind them, but the
-  painting is a shader output, so system glass could only frost it. Rendering glass inside
-  the same shader lets it refract the actual sand and foam (IOR 1.52, Fresnel, chromatic
-  split) while text stays on a deep-teal absorbing layer that keeps contrast above 4.5:1.
+- **Why frosted, not refracting, glass?** An earlier version rendered glass inside the
+  scene shader so it refracted the sand and foam (IOR 1.52, Fresnel, chromatic split). On
+  the phone the rims and glints read as heavy bubbles that competed with the painting. A
+  system material frosts the shader output like any other layer, so every panel and sheet
+  now shares one quiet material, with a sea-green veil that keeps the coast's colour and
+  white type above 4.5:1.
 - **Why a coast window?** Scrubbing happens below the fold, where the hero is invisible.
   A wide crop of the same painting follows the scrubbed time, so dragging to 9:13 PM
   visibly uncovers the beach; VoiceOver hears "Water near the day's low".

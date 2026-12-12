@@ -18,7 +18,7 @@ Packages/TideKit
             TideEngine (StationDay, TimeZone resolver, trend/height/next event, freshness)
             Shared (SharedSettings, RecentCoasts, CoastWidgetContent, WidgetTimelinePlanner,
                     TideFormat, AccessoryText, SharedContainer = App Group)
-  TideUI    Palette, Typography (Newsreader + SF), LiquidGlass, PaintedCoast +
+  TideUI    Palette, Typography + BrandFont (Outfit), FrostedGlass, PaintedCoast +
             TideScene.metal, widget cards, accessory faces
   ArtForge  offline scene generator (land/water/data layers, widget snapshots, chart fill)
   CatalogBuilder  regenerates stations.json from NOAA metadata
@@ -53,9 +53,9 @@ right station day. Tested with real Chatham (fall-back), Pensacola and Juneau da
   three-panel atlas (land | water | data). The waterline is the normalised predicted level
   mapped into the scene's height field: an illustration of the prediction, not a model of a
   real beach.
-- Glass panels report their frames through a `PreferenceKey` in a named coordinate space;
-  the shader refracts the painting inside those rounded rects (glass-studies optical
-  model). Reduce Transparency switches to opaque panels drawn by SwiftUI.
+- Panels and sheets are frosted with SwiftUI materials (`FrostedGlass.swift`), which blur
+  the shader's output as a backdrop like any other layer. The shader draws only the
+  painting and its legibility scrims. Reduce Transparency switches to opaque panels.
 - The animation `TimelineView` pauses under Reduce Motion, when the app is not active, and
   when the scene is mostly scrolled out of view (`HomeLayout.isHeroVisible` /
   `areDetailsVisible`, driven by `onGeometryChange`).
