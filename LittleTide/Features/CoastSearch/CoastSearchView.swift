@@ -118,6 +118,7 @@ private struct StateStationList: View {
         List(stations) { StationRow(station: $0, onPick: onPick).listRowBackground(Color.clear) }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
+            .frostedSheetPage()
             .navigationTitle(USStates.names[state] ?? state)
     }
 }

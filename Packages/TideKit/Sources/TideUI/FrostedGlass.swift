@@ -90,6 +90,29 @@ extension View {
 }
 
 /// A round or capsule frosted control with a quiet press: a lighter wash and a slight dip.
+/// Pages pushed inside a frosted sheet. A navigation stack paints an opaque system
+/// background behind every pushed page, which would hide the sheet's frost.
+private struct FrostedSheetPage: ViewModifier {
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        if #available(iOS 18.0, *) {
+            content.containerBackground(.clear, for: .navigation)
+        } else {
+            content.background(Palette.oceanDeep.ignoresSafeArea())
+        }
+        #else
+        content
+        #endif
+    }
+}
+
+extension View {
+    /// Keeps a pushed page on the sheet's frost instead of the system background.
+    public func frostedSheetPage() -> some View {
+        modifier(FrostedSheetPage())
+    }
+}
+
 public struct FrostedButtonStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 

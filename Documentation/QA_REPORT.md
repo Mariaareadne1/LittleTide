@@ -114,6 +114,15 @@ Found and fixed along the way:
   descendant has keyboard focus"), intermittently. The tests now wait for
   `hasKeyboardFocus` and re-tap if needed.
 
-Not verified: Home Screen and Lock Screen widgets were not re-captured (they use the same
-type styles; the opt-in widget test was not run), the system red "Clear saved predictions"
-in Settings is not measured by the audit, and nothing was checked on a physical device.
+Follow-up the same day:
+- `TEST_RUNNER_LT_WIDGET_QA=1 … WidgetHomeScreenTests/testChooseCoastThenInstallWidgets` on
+  QA 17 Pro: **passed**. Small and medium widgets installed on the real Home Screen with live
+  NOAA data, set in Outfit; tapping a widget opens the app on the same coast.
+- The pushed pages inside sheets (Add a widget, Privacy, Credits, a state's stations) drew
+  the navigation stack's opaque black background instead of the frost. They now clear it
+  (`frostedSheetPage()`); Pro Max journeys 11/11 and 17 Pro audits 4/4 passed, and App Store
+  screenshot 04 was re-shot.
+
+Not verified: Lock Screen widgets on an actual Lock Screen (only the in-app preview), the
+system red "Clear saved predictions" in Settings (not measured by the audit), and nothing
+was checked on a physical device.

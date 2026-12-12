@@ -120,6 +120,7 @@ struct WidgetGuideView: View {
             .listRowBackground(Palette.sheetRow)
         }
         .scrollContentBackground(.hidden)
+        .frostedSheetPage()
         .navigationTitle("Add a widget")
     }
 }
@@ -165,6 +166,7 @@ struct LegalTextView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
         }
+        .frostedSheetPage()
         .navigationTitle(title)
     }
 }
