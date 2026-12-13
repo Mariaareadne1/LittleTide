@@ -21,6 +21,13 @@ public enum EditorialNames {
         "9410230": Label(place: "La Jolla", region: "San Diego, CA"),       // Scripps Institution Wharf
         "1612340": Label(place: "Honolulu", region: "Oʻahu, HI"),
         "8724580": Label(place: "Key West", region: "Florida Keys, FL"),
+        "9452210": Label(place: "Juneau", region: "Gastineau Channel, AK"),
+        "1615680": Label(place: "Kahului", region: "Maui, HI"),
+        "9410170": Label(place: "San Diego", region: "San Diego Bay, CA"),   // Broadway pier
+        "9414290": Label(place: "San Francisco", region: "Golden Gate, CA"),
+        "9447130": Label(place: "Seattle", region: "Elliott Bay, WA"),
+        "8729840": Label(place: "Pensacola", region: "Pensacola Bay, FL"),
+        "8665530": Label(place: "Charleston", region: "Charleston Harbor, SC"), // Customhouse Wharf
     ]
 
     public static func label(for stationID: String) -> Label? { labels[stationID] }
@@ -30,6 +37,9 @@ extension TideStation {
     /// Headline place and region, using an editorial label when one is verified.
     public var headline: (place: String, region: String) {
         if let label = EditorialNames.label(for: id) { return (label.place, label.region) }
-        return (displayName.title, displayName.subtitle)
+        // A bare state code ("HI") reads unfinished above a place name; spell it out.
+        let subtitle = displayName.subtitle
+        if subtitle == state, let name = USStates.names[state] { return (displayName.title, name) }
+        return (displayName.title, subtitle)
     }
 }

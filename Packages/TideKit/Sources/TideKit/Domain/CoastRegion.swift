@@ -10,7 +10,10 @@ public enum CoastRegion: String, Codable, CaseIterable, Sendable {
     case northAtlantic
     case southAtlanticMarsh
     case gulfShore
+    /// The Keys, Puerto Rico, the Virgin Islands: white coral sand, clear turquoise water.
     case tropicalIsland
+    /// Hawaii and Guam: golden sand between black lava, coral reef in the shallows.
+    case volcanicIsland
     case northernFjord
 
     public init(station: TideStation) {
@@ -20,7 +23,8 @@ public enum CoastRegion: String, Codable, CaseIterable, Sendable {
         case "ME", "NH", "MA", "RI", "CT", "NY", "NJ": self = .northAtlantic
         case "PA", "DE", "MD", "DC", "VA", "NC", "SC", "GA": self = .southAtlanticMarsh
         case "AL", "MS", "LA", "TX": self = .gulfShore
-        case "HI", "PR", "VI", "GU": self = .tropicalIsland
+        case "HI", "GU", "AS", "MP": self = .volcanicIsland
+        case "PR", "VI": self = .tropicalIsland
         case "AK": self = .northernFjord
         case "FL":
             if station.latitude < 25.35 { self = .tropicalIsland } // the Keys
@@ -41,7 +45,8 @@ public enum CoastRegion: String, Codable, CaseIterable, Sendable {
         case .northAtlantic: return "Atlantic dunes and tidal flats"
         case .southAtlanticMarsh: return "Low-country marsh and barrier beach"
         case .gulfShore: return "Gulf shore with old pilings"
-        case .tropicalIsland: return "Volcanic island shore"
+        case .tropicalIsland: return "Tropical white-sand shore"
+        case .volcanicIsland: return "Volcanic island shore"
         case .northernFjord: return "Northern fjord and mountains"
         }
     }

@@ -137,7 +137,7 @@ struct CoastScene {
             return polygon([(0, h)] + bumps + [(1, h)])
         case .gulfShore:
             return polygon([(0, h), (0, h - 0.012), (0.42, h - 0.006), (0.62, h)])
-        case .tropicalIsland:
+        case .tropicalIsland, .volcanicIsland:
             var path = polygon([(0.2, h), (0.34, h - 0.1), (0.45, h - 0.2), (0.5, h - 0.215), (0.56, h - 0.18), (0.7, h - 0.07), (0.82, h)])
             path.addPath(polygon([(0.64, h), (0.76, h - 0.06), (0.88, h - 0.08), (1, h - 0.05), (1, h)]))
             return path
@@ -154,7 +154,7 @@ struct CoastScene {
         case .northernPacific:
             return polygon([(1.0, h - 0.2), (0.95, h - 0.17), (0.9, h - 0.1), (0.86, h - 0.06), (0.83, h - 0.01), (0.8, h + 0.03),
                             (0.81, h + 0.06), (0.86, h + 0.1), (0.93, h + 0.14), (1.0, h + 0.17)])
-        case .tropicalIsland:
+        case .tropicalIsland, .volcanicIsland:
             return smoothClosed([(1.02, h - 0.01), (0.92, h + 0.02), (0.88, h + 0.08), (1.02, h + 0.12)])
         default:
             return nil
@@ -174,7 +174,7 @@ struct CoastScene {
     var shallowsRocks: [(Path, CGRect)] {
         let top = horizon + (1 - horizon) * 0.48
         switch region {
-        case .northernPacific, .tropicalIsland, .southernCalifornia:
+        case .northernPacific, .tropicalIsland, .volcanicIsland, .southernCalifornia:
             let specs: [(CGFloat, CGFloat, CGFloat, CGFloat)] = region == .southernCalifornia
                 ? [(0.70, 0.10, 0.09, 0.05), (0.80, 0.18, 0.06, 0.035)]
                 : [(0.62, 0.06, 0.12, 0.09), (0.74, 0.14, 0.07, 0.05), (0.84, 0.2, 0.1, 0.06), (0.55, 0.22, 0.05, 0.03)]

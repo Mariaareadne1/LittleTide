@@ -20,6 +20,12 @@ struct CoastHero<Card: View>: View {
     @ViewBuilder let card: Card
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// False until the tide has rolled in for this coast: the painting starts at a dry beach
+    /// and floods to the predicted level, so opening a coast is an arrival, not a cut.
+    @State private var hasArrived = false
+
+    /// How long the tide takes to roll in.
+    static var arrivalDuration: Double { 1.6 }
 
     private var paintedScene: PaintedScene? { PaintedScene(region: CoastRegion(station: station)) }
 
@@ -43,6 +49,7 @@ struct CoastHero<Card: View>: View {
                 ZStack {
                     art
                         .animation(reduceMotion ? nil : .easeInOut(duration: 0.6), value: level)
+                        .task(id: station.id) { await rollIn() }
                     if paintedScene == nil { fallbackScrims }
                 }
                 .clipped()
@@ -84,13 +91,23 @@ struct CoastHero<Card: View>: View {
             .accessibilityHidden(true)
     }
 
+    private var shownLevel: Double { hasArrived ? level : 0 }
+
+    private func rollIn() async {
+        guard !reduceMotion else { hasArrived = true; return }
+        hasArrived = false
+        // A beat on the dry beach first, so the arrival reads as the tide coming in.
+        try? await Task.sleep(for: .milliseconds(180))
+        withAnimation(.timingCurve(0.2, 0.0, 0.1, 1.0, duration: Self.arrivalDuration)) { hasArrived = true }
+    }
+
     @ViewBuilder
     private var art: some View {
         if let scene = paintedScene {
-            PaintedCoastView(scene: scene, level: level, scrim: scrim, isAnimating: layout.isHeroVisible)
+            PaintedCoastView(scene: scene, level: shownLevel, scrim: scrim, isAnimating: layout.isHeroVisible)
         } else {
             // Regions without a painted scene yet keep the earlier illustration.
-            CoastArtView(region: CoastRegion(station: station), waterLevel: level, horizon: 0.45)
+            CoastArtView(region: CoastRegion(station: station), waterLevel: shownLevel, horizon: 0.45)
         }
     }
 
@@ -107,12 +124,6 @@ struct CoastHero<Card: View>: View {
             }
             .modifier(TextHalo())
             Spacer()
-            Button(action: actions.chooseCoast) {
-                Image(systemName: "magnifyingglass").font(.system(size: 17, weight: .medium)).frame(width: 44, height: 44)
-            }
-            .buttonStyle(FrostedButtonStyle())
-            .accessibilityLabel("Change coast")
-            .accessibilityIdentifier("changeCoast")
             Button(action: actions.openSettings) {
                 Image(systemName: "ellipsis").font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 44)
             }
@@ -130,7 +141,9 @@ struct CoastHero<Card: View>: View {
                 .typeStyle(.regionLabel)
                 .foregroundStyle(Palette.onArt)
                 .lineLimit(2)
-            Button(action: actions.openStationDetails) {
+            // The place is the control for changing the place: one way in, where the eye
+            // already is. (The data source opens from "About this prediction" below.)
+            Button(action: actions.chooseCoast) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(station.headline.place)
                         .typeStyle(.heroLocation)
@@ -138,15 +151,15 @@ struct CoastHero<Card: View>: View {
                         .lineLimit(2)
                         .minimumScaleFactor(0.75)
                         .multilineTextAlignment(.leading)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 20, weight: .medium))
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(Palette.onArtSoft)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressDipStyle())
             .accessibilityLabel("\(station.headline.place), \(station.headline.region)")
-            .accessibilityHint("Shows station \(station.id) details and data source.")
-            .accessibilityIdentifier("placeTitle")
+            .accessibilityHint("Changes coast.")
+            .accessibilityIdentifier("changeCoast")
         }
         .modifier(TextHalo())
     }
@@ -176,7 +189,19 @@ struct TextHalo: ViewModifier {
 }
 
 
-/// The tide right now, as a compact glass card.
+/// A plain press for text controls: a slight dip and fade, no surface.
+struct PressDipStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1, anchor: .leading)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+/// The tide right now: the one lit panel on the first screen.
 struct TideCard<Content: View>: View {
     @ViewBuilder let content: Content
 

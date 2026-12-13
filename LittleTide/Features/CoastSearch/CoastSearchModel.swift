@@ -47,15 +47,24 @@ final class CoastSearchModel {
 /// (reference stations with 15-minute curves, plus one subordinate example).
 /// IDs are checked against the bundled catalog at runtime; missing ones are dropped.
 enum FeaturedCoasts {
+    /// One or two per painted coast, in the order you'd meet them travelling the coastline:
+    /// Alaska, down the Pacific, the islands, the Gulf, then up the Atlantic.
     static let stationIDs = [
-        "9410840", // Santa Monica, Municipal Pier, CA
-        "9413450", // Monterey, CA
+        "9452210", // Juneau, AK — gravel shore under spruce
         "9447130", // Seattle, WA
-        "8413320", // Bar Harbor, ME
-        "8446121", // Provincetown, MA
-        "8665530", // Charleston, SC
+        "9414290", // San Francisco, Golden Gate, CA
+        "9413450", // Monterey, CA
+        "9410840", // Santa Monica, Municipal Pier, CA
+        "9410170", // San Diego, Broadway, CA
+        "1612340", // Honolulu, HI — lava and reef
+        "1615680", // Kahului, Maui, HI
+        "8771450", // Galveston, TX — white sand, emerald water
+        "8729840", // Pensacola, FL
         "8724580", // Key West, FL
-        "1612340", // Honolulu, HI
+        "8665530", // Charleston, SC
+        "8510560", // Montauk, Fort Pond Bay, NY
+        "8446121", // Provincetown, MA
+        "8413320", // Bar Harbor, ME
     ]
 
     static func stations(in catalog: StationCatalog?) -> [TideStation] {

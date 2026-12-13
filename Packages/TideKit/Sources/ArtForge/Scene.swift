@@ -116,6 +116,85 @@ extension SceneSpec {
     )
 }
 
+extension SceneSpec {
+    /// Hawaiian pocket beach: golden sand between black lava headlands, coral reef patches
+    /// under vivid turquoise shallows. Representative of the islands, not a map of one.
+    static let hawaii = SceneSpec(
+        name: "hawaii", width: 1080, height: 2340, seed: 0x4A11,
+        shore: { v in -0.18 + 2.4 * v * (1 - v) + 0.06 * sin(v * 10 + 0.9) + 0.02 * sin(v * 23 + 1.4) },
+        beachSlope: 0.6,
+        duneStart: -0.24,
+        sandbars: [(0.09, 0.03, 0.02)],
+        // Lava: two headlands that stand above the tide, then reef tops well below low water.
+        boulders: [(0.38, 0.16, 0.13, 0.66), (0.5, 0.22, 0.08, 0.6), (0.44, 0.78, 0.12, 0.65), (0.56, 0.72, 0.07, 0.59),
+                   (0.7, 0.36, 0.1, 0.29), (0.84, 0.5, 0.13, 0.3), (0.74, 0.62, 0.08, 0.28), (0.9, 0.3, 0.07, 0.3),
+                   (0.66, 0.86, 0.09, 0.29)],
+        sand: Ramp(stops: [(0, RGB(0xE3C38F)), (0.45, RGB(0xEED3A6)), (0.8, RGB(0xE0BE88)), (1, RGB(0xCFAA74))]),
+        seabedTint: RGB(0xB8EEDD),
+        water: Ramp(stops: [(0, RGB(0x6EE0CF)), (0.1, RGB(0x3FCAC6)), (0.25, RGB(0x23ACC0)), (0.45, RGB(0x1690AD)), (0.7, RGB(0x10729A)), (1, RGB(0x0C5C85))]),
+        turquoise: RGB(0xA4F0DF),
+        foam: RGB(0xFCFBF4),
+        rockDark: RGB(0x1E1C1B), rockLight: RGB(0x5E5650),
+        grass: [RGB(0x4F7A3A), RGB(0x3E6530), RGB(0x6B8F45), RGB(0x2F5228)],
+        wetDarkening: 0.24,
+        landRise: 0.3, riseWidth: 0.1, grassTufts: 2600,
+        figures: [.umbrella(v: 0.4, canopy: 0xE0533D, stripe: 0xF6F1E4),
+                  .sitter(v: 0.48, towel: 0xF0C24B, shirt: 0x2F8F8A, hair: 0x1F1814, facing: -0.25),
+                  .walker(v: 0.56, shirt: 0xF6F1E8, hair: 0x2A1E17)],
+        craft: [.paddleboard(u: 0.7, v: 0.9, angle: -0.4, board: 0xF2C14E), .swimmer(u: 0.66, v: 0.68, angle: -0.5, cap: 0xF4F1E8)]
+    )
+
+    /// Gulf of Mexico barrier beach: sugar-white quartz sand, low dunes of sea oats and
+    /// emerald water over long sandbars. Representative, not a map.
+    static let gulf = SceneSpec(
+        name: "gulf", width: 1080, height: 2340, seed: 0x6C1F,
+        shore: { v in -0.16 + 2.5 * v * (1 - v) + 0.03 * sin(v * 6 + 0.4) + 0.012 * sin(v * 17 + 2.1) },
+        beachSlope: 0.5,
+        duneStart: -0.36,
+        sandbars: [(0.1, 0.04, 0.035), (0.2, 0.05, 0.032), (0.31, 0.06, 0.026), (0.43, 0.07, 0.018)],
+        boulders: [],
+        sand: Ramp(stops: [(0, RGB(0xF2ECDF)), (0.45, RGB(0xFAF6EC)), (0.8, RGB(0xF0E8D8)), (1, RGB(0xE4D9C3))]),
+        seabedTint: RGB(0xBFEBD8),
+        water: Ramp(stops: [(0, RGB(0x86DEC6)), (0.1, RGB(0x55CCB6)), (0.25, RGB(0x2FB2A6)), (0.45, RGB(0x1D9495)), (0.7, RGB(0x157580)), (1, RGB(0x105D6C))]),
+        turquoise: RGB(0xA9F0D8),
+        foam: RGB(0xFDFCF7),
+        rockDark: RGB(0x5B544A), rockLight: RGB(0xB3A58C),
+        grass: [RGB(0xA9A66B), RGB(0x8E9358), RGB(0xC1B57E), RGB(0x76804A)],
+        wetDarkening: 0.22,
+        landRise: 0.16, riseWidth: 0.22, grassTufts: 1700,
+        figures: [.umbrella(v: 0.28, canopy: 0x3F8FB0, stripe: 0xF6F2E8),
+                  .sitter(v: 0.35, towel: 0xE8875F, shirt: 0xF4EEE3, hair: 0x6B4A2E, facing: -0.3),
+                  .sitter(v: 0.62, towel: 0x6BA7A0, shirt: 0xD95A4A, hair: 0x2A211C, facing: -0.15),
+                  .walker(v: 0.5, shirt: 0xF2C14E, hair: 0x3A2C22)],
+        craft: [.swimmer(u: 0.7, v: 0.72, angle: -0.5, cap: 0xE45B3C), .rowboat(u: 0.8, v: 0.86, angle: -0.6)]
+    )
+
+    /// Southeast Alaska: a dark gravel shore under a steep spruce bluff, glacial-cold slate
+    /// water and scattered rock. Representative, not a map.
+    static let alaska = SceneSpec(
+        name: "alaska", width: 1080, height: 2340, seed: 0xA1A5,
+        shore: { v in -0.3 + 2.25 * v * (1 - v) + 0.07 * sin(v * 11 + 1.7) + 0.03 * sin(v * 25 + 0.2) },
+        beachSlope: 0.95,
+        duneStart: -0.1,
+        sandbars: [],
+        boulders: [(0.22, 0.14, 0.09, 0.64), (0.4, 0.24, 0.06, 0.58), (0.55, 0.34, 0.08, 0.6), (0.34, 0.46, 0.05, 0.56),
+                   (0.62, 0.52, 0.07, 0.59), (0.47, 0.62, 0.06, 0.57), (0.3, 0.74, 0.1, 0.63), (0.58, 0.8, 0.05, 0.56),
+                   (0.82, 0.26, 0.08, 0.6), (0.86, 0.66, 0.1, 0.62)],
+        sand: Ramp(stops: [(0, RGB(0x8F8B82)), (0.45, RGB(0x9F9A90)), (0.8, RGB(0x86817A)), (1, RGB(0x74706A))]),
+        seabedTint: RGB(0x86B4B0),
+        water: Ramp(stops: [(0, RGB(0x4E9C9E)), (0.1, RGB(0x2F8088)), (0.25, RGB(0x206676)), (0.45, RGB(0x184F63)), (0.7, RGB(0x113E52)), (1, RGB(0x0C3142))]),
+        turquoise: RGB(0x7DB9B3),
+        foam: RGB(0xEEF2EF),
+        rockDark: RGB(0x2B2F30), rockLight: RGB(0x7E8382),
+        grass: [RGB(0x2D4A33), RGB(0x233D2A), RGB(0x3A5A3C), RGB(0x1C3223)],
+        wetDarkening: 0.36,
+        landRise: 0.38, riseWidth: 0.05, grassTufts: 16000,
+        kelp: [RGB(0x4A4521), RGB(0x5C5428), RGB(0x3A381C)],
+        figures: [.walker(v: 0.44, shirt: 0xD9A23A, hair: 0x3A2C22)],
+        craft: [.kayak(u: 0.72, v: 0.78, angle: -0.5, hull: 0xD8452F), .kayak(u: 0.78, v: 0.83, angle: -0.45, hull: 0xE9C247)]
+    )
+}
+
 /// The terrain, plus per-pixel helpers used by every layer.
 struct Terrain {
     let spec: SceneSpec

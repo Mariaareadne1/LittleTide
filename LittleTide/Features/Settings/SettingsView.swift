@@ -42,7 +42,11 @@ struct SettingsView: View {
                         }
                     }
                     .disabled(model.isRefreshing || model.station == nil)
-                    Button("Clear saved predictions", role: .destructive) { isConfirmingClear = true }
+                    // Destructive only at the confirmation; the row itself speaks in ink, not
+                    // system red (which also fails contrast on the frost).
+                    Button { isConfirmingClear = true } label: {
+                        Text("Clear saved predictions").foregroundStyle(Palette.ink)
+                    }
                 }
                 Section("About") {
                     NavigationLink("Privacy") { LegalTextView(title: "Privacy", text: LegalText.privacy) }

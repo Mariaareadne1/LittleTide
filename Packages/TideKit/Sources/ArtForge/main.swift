@@ -54,7 +54,7 @@ if let index = arguments.firstIndex(of: "--icon") {
 }
 let previewDir = arguments.firstIndex(of: "--preview").map { URL(fileURLWithPath: arguments[$0 + 1]) }
 let wanted = Set(arguments.filter { !$0.hasPrefix("--") && URL(fileURLWithPath: $0) != previewDir })
-let scenes = [SceneSpec.eastCoast, SceneSpec.norCal, SceneSpec.soCal].filter { wanted.isEmpty || wanted.contains($0.name) }
+let scenes = [SceneSpec.eastCoast, SceneSpec.norCal, SceneSpec.soCal, SceneSpec.hawaii, SceneSpec.gulf, SceneSpec.alaska].filter { wanted.isEmpty || wanted.contains($0.name) }
 // Widget snapshots ship in TideUI (shared with the widget); full-size layers ship only in
 // the app bundle, so the widget extension stays small.
 let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("TideUI/Scenes")

@@ -70,7 +70,7 @@ struct ArtPalette: Sendable {
             p.horizon = RGB(0xF4EBDA); p.farLand = RGB(0xB9BCAB)
             p.deep = RGB(0x226E7E); p.mid = RGB(0x2F9A9C); p.shallow = RGB(0x66C7B9); p.turquoise = RGB(0x9EE2D2)
             p.sand = RGB(0xF3EBDA); p.sandDeep = RGB(0xE1D4B8); p.wetSand = RGB(0xC9B997); p.rock = RGB(0x6E6253)
-        case .tropicalIsland:
+        case .tropicalIsland, .volcanicIsland:
             p.skyTop = RGB(0x8EC5E0); p.horizon = RGB(0xF2EADC)
             p.farLand = RGB(0x5C7A66); p.nearLand = RGB(0x3E594B); p.landShadow = RGB(0x2A3F35)
             p.deep = RGB(0x125D88); p.mid = RGB(0x1A8FB3); p.shallow = RGB(0x3DC2C8); p.turquoise = RGB(0x78E2D7)

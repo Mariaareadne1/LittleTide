@@ -75,7 +75,7 @@ struct NowSummaryView: View {
     }
 
     private var sourceTag: some View {
-        Text("Predicted · NOAA").typeStyle(.regionLabel).foregroundStyle(Palette.onArtSoft)
+        ProvenanceTag("Predicted · NOAA")
     }
 }
 
@@ -96,7 +96,8 @@ struct TrendBadge: View {
     }
 }
 
-/// The day's predicted highs and lows as a quiet table. Tapping one selects it.
+/// The day's predicted highs and lows: the chart's legend, and the one place their times
+/// and heights are written. Tapping one glides the chart's marker onto it.
 struct DayEventsList: View {
     let events: [TideEvent]
     let format: TideFormat
@@ -138,11 +139,13 @@ struct DayEventsList: View {
                     .contentShape(.rect)
                     .background(alignment: .leading) {
                         if selection == event.date {
-                            Rectangle().fill(Palette.coral).frame(width: 2).offset(x: -10)
+                            Capsule().fill(Palette.coral).frame(width: 3).padding(.vertical, 10).offset(x: -12)
+                                .transition(.opacity)
                         }
                     }
+                    .animation(.easeOut(duration: 0.2), value: selection == event.date)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressDipStyle())
                 .accessibilityLabel(format.eventAccessibilityLabel(event))
                 .accessibilityHint("Shows this prediction on the timeline.")
                 if event != events.last { Rectangle().fill(Palette.onArt.opacity(0.18)).frame(height: 0.5) }
@@ -181,9 +184,7 @@ struct SourceFooter: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Predicted tide · NOAA CO-OPS")
-                    .typeStyle(.regionLabel)
-                    .foregroundStyle(Palette.onArtSoft)
+                ProvenanceTag("Predicted tide · NOAA CO-OPS")
                 Text("Station \(station.id) · heights above \(forecast.datum) · times in \(format.zoneAbbreviation(at: now)) (station time)")
                     .typeStyle(.metadata)
                     .foregroundStyle(Palette.onArtSoft)

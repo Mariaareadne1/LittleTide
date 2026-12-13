@@ -19,9 +19,15 @@ struct CoastStateView: View {
     var chooseAnother: (() -> Void)?
 
     var body: some View {
-        CoastHero(station: station, level: 0.5, layout: layout, actions: actions) {
+        CoastHero(station: station, level: level, layout: layout, actions: actions) {
             TideCard { message }
         }
+    }
+
+    /// While predictions load the beach is dry: the tide rolls in when they arrive.
+    private var level: Double {
+        if case .loading = kind { return 0 }
+        return 0.5
     }
 
     @ViewBuilder

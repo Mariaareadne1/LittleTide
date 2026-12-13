@@ -15,6 +15,11 @@ struct CoastReadyView: View {
     let showSource: () -> Void
 
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The drag hint is instruction, not content: it retires after the first scrub.
+    @AppStorage("hasScrubbedTide") private var hasScrubbed = false
+    /// Which edge the next day slides in from.
+    @State private var pageEdge: Edge = .trailing
 
     private var timeZone: TimeZone { format.timeZone }
     private var today: DateInterval { StationDay.dayInterval(containing: now, timeZone: timeZone) }
@@ -38,16 +43,16 @@ struct CoastReadyView: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 studySection.padding(.top, 28)
+                // The chart's legend: times and heights live here once. No panel — only the tide
+                // card is lit; everything below the fold sits straight on the water.
                 DayEventsList(events: TideEngine.events(in: window, from: forecast.events), format: format, selection: selection) { event in
-                    selection = event.date
+                    withAnimation(motion(.smooth(duration: 0.45))) { selection = event.date }
                 }
-                .padding(.horizontal, 18).padding(.vertical, 8)
-                .frostedGlass(cornerRadius: 24)
-                .padding(.top, 24)
+                .id(window.start)
+                .transition(pageTransition)
+                .padding(.top, 20)
                 SourceFooter(station: station, forecast: forecast, now: now, format: format, action: showSource)
-                    .padding(18)
-                    .frostedGlass(cornerRadius: 24)
-                    .padding(.top, 16)
+                    .padding(.top, 28)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 36)
@@ -90,22 +95,34 @@ struct CoastReadyView: View {
             TideStudyView(
                 forecast: forecast, window: window, now: now, format: format,
                 isHapticsEnabled: model.isHapticsEnabled, selection: $selection,
-                fill: PaintedScene(region: CoastRegion(station: station))?.chartFill
+                fill: PaintedScene(region: CoastRegion(station: station))?.chartFill,
+                onScrub: { if !hasScrubbed { hasScrubbed = true } }
             )
-            // Axis and event labels stop growing at xLarge so they never collide; the readout
-            // above carries the same facts at full size, and VoiceOver reads the chart's value.
+            // Axis labels stop growing at xLarge so they never collide; the readout above
+            // carries the scrubbed value at full size, and VoiceOver reads the chart's value.
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .id(window.start)
+            .transition(pageTransition)
 
             HStack(alignment: .center, spacing: 12) {
-                Text(forecast.hasCurve ? "Drag across the day to explore NOAA’s predicted tide" : "This station publishes high and low times only. Drag to step between them.")
-                    .typeStyle(.metadata)
-                    .foregroundStyle(Palette.onArtSoft)
-                    .fixedSize(horizontal: false, vertical: true)
+                if !forecast.hasCurve {
+                    ProvenanceTag("NOAA publishes high and low times only for this station")
+                } else if !hasScrubbed {
+                    Text("Drag across the day to explore NOAA’s predicted tide")
+                        .typeStyle(.metadata)
+                        .foregroundStyle(Palette.onArtSoft)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .transition(.opacity)
+                }
                 Spacer(minLength: 8)
                 if selection != nil || dayOffset != 0 {
                     Button {
-                        selection = nil
-                        dayOffset = 0
+                        pageEdge = .leading
+                        // The marker glides back along the curve to now.
+                        withAnimation(motion(.spring(duration: 0.55, bounce: 0.12))) {
+                            selection = nil
+                            dayOffset = 0
+                        }
                     } label: {
                         Text("Now").typeStyle(.bodyEmphasis).padding(.horizontal, 18).frame(minHeight: 44)
                     }
@@ -113,10 +130,24 @@ struct CoastReadyView: View {
                     .foregroundStyle(Palette.onArt)
                     .accessibilityHint("Returns the timeline to the current time.")
                     .accessibilityIdentifier("nowButton")
-                    .transition(.opacity)
+                    .transition(.opacity.combined(with: .scale(scale: 0.9)))
                 }
             }
+            .animation(motion(.easeOut(duration: 0.25)), value: hasScrubbed)
+            .animation(motion(.easeOut(duration: 0.2)), value: selection != nil || dayOffset != 0)
         }
+        .clipped()
+        .sensoryFeedback(.selection, trigger: dayOffset) { _, _ in model.isHapticsEnabled }
+    }
+
+    /// The next or previous day pushes in from the side it lives on; a cross-fade under
+    /// Reduce Motion.
+    private var pageTransition: AnyTransition {
+        reduceMotion ? .opacity : .push(from: pageEdge)
+    }
+
+    private func motion(_ animation: Animation) -> Animation? {
+        reduceMotion ? nil : animation
     }
 
     private var heading: some View {
@@ -161,12 +192,15 @@ struct CoastReadyView: View {
 
     private func shiftDay(_ step: Int) {
         guard canShift(step) else { return }
-        dayOffset += step
-        if dayOffset == 0 {
-            selection = nil
-        } else {
-            let events = TideEngine.events(in: window, from: forecast.events)
-            selection = forecast.hasCurve ? window.start.addingTimeInterval(window.duration / 2) : events.first?.date
+        pageEdge = step > 0 ? .trailing : .leading
+        withAnimation(motion(.smooth(duration: 0.4))) {
+            dayOffset += step
+            if dayOffset == 0 {
+                selection = nil
+            } else {
+                let events = TideEngine.events(in: window, from: forecast.events)
+                selection = forecast.hasCurve ? window.start.addingTimeInterval(window.duration / 2) : events.first?.date
+            }
         }
     }
 }
@@ -182,12 +216,7 @@ private struct CoastWindow: View {
         ZStack(alignment: .bottomLeading) {
             PaintedCoastView(scene: scene, level: level, isAnimating: isAnimating)
                 .accessibilityHidden(true)
-            Text(hasHeight ? "Illustrative waterline" : "No published height at this time")
-                .typeStyle(.metadata)
-                .foregroundStyle(Palette.onArt)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 10).padding(.vertical, 4)
-                .frostedGlass(cornerRadius: 999, frost: .caption)
+            ProvenanceTag(hasHeight ? "Illustrative waterline" : "No published height at this time", on: .art)
                 .padding(10)
         }
         // Grows with large text so the caption is never cut.

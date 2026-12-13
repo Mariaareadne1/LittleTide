@@ -9,6 +9,9 @@ public enum PaintedScene: String, CaseIterable, Sendable {
     case eastCoast
     case norCal
     case soCal
+    case hawaii
+    case gulf
+    case alaska
 
     /// Scene parameters that the shader needs (mirrors `SceneSpec`).
     struct Look: Sendable {
@@ -25,19 +28,31 @@ public enum PaintedScene: String, CaseIterable, Sendable {
             return Look(turquoise: rgb(0x79C4BC), seabedTint: rgb(0x8FC2BC), foam: rgb(0xF2F4F0), wetDarkening: 0.34, aspect: 1080 / 2340)
         case .soCal:
             return Look(turquoise: rgb(0x9BE6D7), seabedTint: rgb(0xB2E6D9), foam: rgb(0xFBF9F1), wetDarkening: 0.26, aspect: 1080 / 2340)
+        case .hawaii:
+            return Look(turquoise: rgb(0xA4F0DF), seabedTint: rgb(0xB8EEDD), foam: rgb(0xFCFBF4), wetDarkening: 0.24, aspect: 1080 / 2340)
+        case .gulf:
+            return Look(turquoise: rgb(0xA9F0D8), seabedTint: rgb(0xBFEBD8), foam: rgb(0xFDFCF7), wetDarkening: 0.22, aspect: 1080 / 2340)
+        case .alaska:
+            return Look(turquoise: rgb(0x7DB9B3), seabedTint: rgb(0x86B4B0), foam: rgb(0xEEF2EF), wetDarkening: 0.36, aspect: 1080 / 2340)
         }
     }
 
     /// The representative painted scene for a coast region. Scenes are generic coasts of a
     /// kind, never the station's actual shoreline:
-    /// - Atlantic, marsh and Gulf coasts → pale sand, dunes, shallow surf (`eastCoast`)
-    /// - Northern California / Pacific Northwest / Alaska → dark rocky cove, kelp (`norCal`)
-    /// - Southern California / tropical islands → warm sand, turquoise water, reefs (`soCal`)
+    /// - Atlantic and marsh coasts → pale sand, dunes, shallow surf (`eastCoast`)
+    /// - Northern California / Pacific Northwest → dark rocky cove, kelp (`norCal`)
+    /// - Southern California → warm sand below a bluff, reefs (`soCal`)
+    /// - Gulf, the Keys and the Caribbean → white sand, emerald shallows (`gulf`)
+    /// - Hawaii and Guam → golden sand between lava, coral reef (`hawaii`)
+    /// - Alaska → gravel shore under a spruce bluff, kelp (`alaska`)
     public init?(region: CoastRegion) {
         switch region {
-        case .northAtlantic, .southAtlanticMarsh, .gulfShore: self = .eastCoast
-        case .northernPacific, .northernFjord: self = .norCal
-        case .southernCalifornia, .tropicalIsland: self = .soCal
+        case .northAtlantic, .southAtlanticMarsh: self = .eastCoast
+        case .northernPacific: self = .norCal
+        case .southernCalifornia: self = .soCal
+        case .gulfShore, .tropicalIsland: self = .gulf
+        case .volcanicIsland: self = .hawaii
+        case .northernFjord: self = .alaska
         }
     }
 
@@ -47,6 +62,9 @@ public enum PaintedScene: String, CaseIterable, Sendable {
         case .eastCoast: return "Atlantic coast with dunes and sandbars"
         case .norCal: return "Rocky Pacific cove with kelp"
         case .soCal: return "Warm-sand beach with reefs"
+        case .hawaii: return "Golden sand between lava rock, with coral reef"
+        case .gulf: return "White-sand beach with emerald shallows"
+        case .alaska: return "Gravel shore under a spruce bluff"
         }
     }
 

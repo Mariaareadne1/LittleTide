@@ -22,7 +22,8 @@ struct CoastSearchView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                        .accessibilityLabel("Close")
                 }
             }
             .navigationDestination(for: String.self) { state in
@@ -43,7 +44,7 @@ struct CoastSearchView: View {
         List {
             switch search.phase {
             case .browsing:
-                browseSections.listRowBackground(Palette.sheetRow)
+                browseSections
             case .searching:
                 HStack { Spacer(); ProgressView(); Spacer() }
                     .listRowBackground(Color.clear)
@@ -51,16 +52,18 @@ struct CoastSearchView: View {
             case let .results(stations):
                 Section {
                     ForEach(stations) { StationRow(station: $0, onPick: pick) }
-                        .listRowBackground(Palette.sheetRow)
                 } footer: {
-                    Text("Results are NOAA tide-prediction stations — harbors, piers and inlets — not individual beaches.")
+                    ProvenanceTag("Results are NOAA tide-prediction stations — harbors, piers and inlets — not individual beaches")
+                        .padding(.top, 12)
                 }
             case let .noMatches(text):
                 NoMatchesView(query: text)
                     .listRowBackground(Color.clear)
             }
         }
-        .listStyle(.insetGrouped)
+        // Plain rows straight on the frost, hairlines between them: a list of places, not a
+        // settings form.
+        .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .searchable(text: $search.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Town, bay, state or station ID")
         .autocorrectionDisabled()
@@ -90,7 +93,11 @@ struct CoastSearchView: View {
             ForEach(statesInCatalog, id: \.self) { code in
                 NavigationLink(value: code) {
                     Text(USStates.names[code] ?? code)
+                        .typeStyle(.bodyEmphasis)
+                        .foregroundStyle(Palette.ink)
                 }
+                .listRowBackground(Color.clear)
+                .listRowSeparatorTint(Palette.ink.opacity(0.14))
             }
         }
     }
@@ -115,7 +122,7 @@ private struct StateStationList: View {
         let stations = (model.catalog?.stations ?? [])
             .filter { $0.state == state }
             .sorted { $0.displayName.title < $1.displayName.title }
-        List(stations) { StationRow(station: $0, onPick: onPick).listRowBackground(Color.clear) }
+        List(stations) { StationRow(station: $0, onPick: onPick) }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .frostedSheetPage()
@@ -130,8 +137,8 @@ struct StationRow: View {
 
     var body: some View {
         Button { onPick(station) } label: {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(station.displayName.title)
                         .typeStyle(.bodyEmphasis)
                         .foregroundStyle(Palette.ink)
@@ -141,23 +148,21 @@ struct StationRow: View {
                 }
                 Spacer(minLength: 12)
                 if isCurrent {
-                    Label("Showing", systemImage: "checkmark")
-                        .labelStyle(.titleAndIcon)
-                        .typeStyle(.metadata)
-                        .foregroundStyle(Palette.ink)
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Palette.seafoam)
                 }
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(station.id)
-                        .typeStyle(.metadata)
-                        .foregroundStyle(Palette.inkSoft)
-                    Text(station.kind == .reference ? "Curve" : "High/low")
-                        .typeStyle(.metadata)
-                        .foregroundStyle(Palette.inkSoft)
-                }
+                // What NOAA publishes here, drawn rather than named: a curve, or highs and
+                // lows only. The station ID stays searchable and is spoken, not printed.
+                DataKindGlyph(hasCurve: station.kind == .reference)
+                    .foregroundStyle(Palette.inkSoft)
             }
+            .padding(.vertical, 6)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressDipStyle())
+        .listRowBackground(Color.clear)
+        .listRowSeparatorTint(Palette.ink.opacity(0.14))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(station.displayName.title), \(station.displayName.subtitle)")
         .accessibilityValue("Station \(station.id). \(station.kind == .reference ? "Full tide curve" : "High and low times only").")
@@ -181,6 +186,34 @@ private struct NoMatchesView: View {
         }
         .padding(.vertical, 24)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A full tide curve (a wave) or high and low times only (two stems), 24 × 12 pt.
+private struct DataKindGlyph: View {
+    let hasCurve: Bool
+
+    var body: some View {
+        Canvas { context, size in
+            var path = Path()
+            if hasCurve {
+                for step in 0...24 {
+                    let t = CGFloat(step) / 24
+                    let point = CGPoint(x: t * size.width, y: size.height / 2 - sin(t * .pi * 2) * size.height * 0.38)
+                    step == 0 ? path.move(to: point) : path.addLine(to: point)
+                }
+                context.stroke(path, with: .foreground, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+            } else {
+                for (x, top) in [(0.3, 0.15), (0.7, 0.55)] as [(CGFloat, CGFloat)] {
+                    path.move(to: CGPoint(x: x * size.width, y: size.height))
+                    path.addLine(to: CGPoint(x: x * size.width, y: top * size.height))
+                    context.fill(Path(ellipseIn: CGRect(x: x * size.width - 2, y: top * size.height - 2, width: 4, height: 4)), with: .foreground)
+                }
+                context.stroke(path, with: .foreground, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+            }
+        }
+        .frame(width: 24, height: 12)
+        .accessibilityHidden(true)
     }
 }
 

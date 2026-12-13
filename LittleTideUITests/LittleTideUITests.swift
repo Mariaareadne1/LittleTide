@@ -36,6 +36,9 @@ final class LittleTideUITests: XCTestCase {
     }
 
     private func snapshot(_ app: XCUIApplication, _ name: String) {
+        // Let motion settle (the tide rolls in over 1.6 s; pages and markers glide) so
+        // screenshots show the resting design, not a frame of a transition.
+        Thread.sleep(forTimeInterval: 2)
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
@@ -150,7 +153,10 @@ final class LittleTideUITests: XCTestCase {
         let readout = byID(app, "selectionReadout")
         // Between events NOAA publishes no height for a subordinate station.
         XCTAssertFalse(readout.label.contains("predicted height"), readout.label)
-        study.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        // A tap during the swipe's momentum only stops the scroll; tap until it lands.
+        for _ in 0..<3 where !readout.label.contains("predicted height") {
+            study.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
         let snapped = readout.label
         XCTAssertTrue(snapped.contains("High tide") || snapped.contains("Low tide"), snapped)
         XCTAssertTrue(snapped.contains("predicted height"), snapped)

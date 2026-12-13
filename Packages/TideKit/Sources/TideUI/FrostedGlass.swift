@@ -5,9 +5,15 @@ import SwiftUI
 /// a teal veil keeps white type legible over bright sand and foam, a light wash brightens
 /// the top edge and a faint hairline draws the outline. No refraction, rims or glints.
 /// Under Reduce Transparency every surface becomes opaque deep teal.
+///
+/// Surfaces come in three tiers, so the eye has one place to land:
+/// 1. `hero` — the one lit panel per screen (the tide right now, the onboarding card).
+/// 2. `control` — small round and capsule controls.
+/// 3. no surface — everything else sits straight on the painted water.
+/// `sheet` and `caption` are the same material for sheets and for captions over bright art.
 public enum Frost: Sendable {
-    /// Information panels: the tide card, highs and lows, details, onboarding.
-    case card
+    /// The one lit panel per screen: a brighter top edge and a soft lift off the water.
+    case hero
     /// Round and capsule controls; slightly lighter so they read as touchable.
     case control
     /// Full-screen sheets over the coast (search, settings, source).
@@ -17,7 +23,7 @@ public enum Frost: Sendable {
 
     var veil: Double {
         switch self {
-        case .card: return 0.38
+        case .hero: return 0.38
         case .control: return 0.36
         case .sheet: return 0.92
         case .caption: return 0.72
@@ -28,14 +34,15 @@ public enum Frost: Sendable {
     /// water because they can cover the brightest sand.
     var tint: Color {
         switch self {
-        case .card, .control: return Palette.frostTint
+        case .hero, .control: return Palette.frostTint
         case .sheet, .caption: return Palette.oceanDeep
         }
     }
 
     var wash: Double {
         switch self {
-        case .card, .sheet: return 0.07
+        case .hero: return 0.13
+        case .sheet: return 0.07
         case .control: return 0.12
         case .caption: return 0.06
         }
@@ -48,7 +55,7 @@ public struct FrostedFill<S: InsettableShape>: View {
     let frost: Frost
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
-    public init(_ shape: S, frost: Frost = .card) {
+    public init(_ shape: S, frost: Frost = .hero) {
         self.shape = shape
         self.frost = frost
     }
@@ -64,10 +71,12 @@ public struct FrostedFill<S: InsettableShape>: View {
                 shape.fill(frost.tint.opacity(frost.veil))
                 shape.fill(LinearGradient(colors: [.white.opacity(frost.wash), .white.opacity(0.02)],
                                           startPoint: .top, endPoint: .bottom))
-                shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.22), .white.opacity(0.06)],
+                shape.strokeBorder(LinearGradient(colors: [.white.opacity(frost == .hero ? 0.34 : 0.22), .white.opacity(0.06)],
                                                   startPoint: .top, endPoint: .bottom),
                                    lineWidth: 0.75)
             }
+            // Only the hero lifts off the water; everything else stays flat.
+            .shadow(color: Palette.oceanDeep.opacity(frost == .hero ? 0.4 : 0), radius: 28, y: 14)
             .allowsHitTesting(false)
         }
     }
@@ -76,7 +85,7 @@ public struct FrostedFill<S: InsettableShape>: View {
 extension View {
     /// Places this view on frosted glass with continuous corners of `cornerRadius`
     /// (use a large value for capsules).
-    public func frostedGlass(cornerRadius: CGFloat, frost: Frost = .card) -> some View {
+    public func frostedGlass(cornerRadius: CGFloat, frost: Frost = .hero) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         return contentShape(shape).background(FrostedFill(shape, frost: frost))
     }
@@ -89,7 +98,6 @@ extension View {
     }
 }
 
-/// A round or capsule frosted control with a quiet press: a lighter wash and a slight dip.
 /// Pages pushed inside a frosted sheet. A navigation stack paints an opaque system
 /// background behind every pushed page, which would hide the sheet's frost.
 private struct FrostedSheetPage: ViewModifier {
@@ -113,6 +121,7 @@ extension View {
     }
 }
 
+/// A round or capsule frosted control with a quiet press: a lighter wash and a slight dip.
 public struct FrostedButtonStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 

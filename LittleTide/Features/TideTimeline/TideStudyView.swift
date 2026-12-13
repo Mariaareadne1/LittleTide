@@ -4,7 +4,10 @@ import TideUI
 
 /// "The tide today": NOAA's predicted curve (or, for high/low-only stations, the
 /// predicted events alone) across one station-local day, with a draggable selection.
-struct TideStudyView: View {
+///
+/// The chart draws shape, not numbers: exact times and heights live once, in the highs and
+/// lows list beneath it, and the scrubbed value lives in the readout above.
+struct TideStudyView: View, @preconcurrency Animatable {
     let forecast: TideForecast
     let window: DateInterval
     let now: Date
@@ -12,7 +15,30 @@ struct TideStudyView: View {
     let isHapticsEnabled: Bool
     @Binding var selection: Date?
     /// Painted water used to fill under NOAA's curve (decorative texture only).
-    var fill: Image? = nil
+    var fill: Image?
+    /// Called when a finger moves the selection (not when it changes for other reasons).
+    var onScrub: (() -> Void)?
+    /// The instant the marker sits on, in seconds since the reference date. Animatable, so
+    /// "Now" and tapping a high or low glide the marker along the curve instead of jumping.
+    var markerTime: Double
+
+    var animatableData: Double {
+        get { markerTime }
+        set { markerTime = newValue }
+    }
+
+    init(forecast: TideForecast, window: DateInterval, now: Date, format: TideFormat, isHapticsEnabled: Bool,
+         selection: Binding<Date?>, fill: Image? = nil, onScrub: (() -> Void)? = nil) {
+        self.forecast = forecast
+        self.window = window
+        self.now = now
+        self.format = format
+        self.isHapticsEnabled = isHapticsEnabled
+        self._selection = selection
+        self.fill = fill
+        self.onScrub = onScrub
+        self.markerTime = (selection.wrappedValue ?? now).timeIntervalSinceReferenceDate
+    }
 
     @State private var hapticTick = 0
     @Environment(\.dynamicTypeSize) private var dynamicType
@@ -20,6 +46,8 @@ struct TideStudyView: View {
 
     static let chartHeight: CGFloat = 168
     static let accessibilityStep: TimeInterval = 15 * 60
+    /// A finger within this many points of a high or low is pulled onto it.
+    static let snapRadius: CGFloat = 10
 
     private var dayEvents: [TideEvent] { TideEngine.events(in: window, from: forecast.events) }
     private var dataRange: ClosedRange<Double> {
@@ -37,7 +65,10 @@ struct TideStudyView: View {
             .contentShape(.rect)
             .gesture(
                 DragGesture(minimumDistance: 0)
-                    .onChanged { value in select(geometry.date(forX: value.location.x)) }
+                    .onChanged { value in
+                        select(geometry.date(forX: value.location.x), geometry: geometry)
+                        onScrub?()
+                    }
             )
         }
         .frame(height: Self.chartHeight)
@@ -54,10 +85,18 @@ struct TideStudyView: View {
 
     // MARK: Selection
 
-    private func select(_ date: Date) {
+    private func select(_ date: Date, geometry: TideChartGeometry) {
         let target: Date
         if forecast.hasCurve {
-            target = date
+            // Highs and lows are magnetic: near one, the selection lands exactly on it, so the
+            // readout shows NOAA's published event rather than a minute beside it.
+            let fingerX = geometry.x(for: date)
+            let nearby = dayEvents.min { abs(geometry.x(for: $0.date) - fingerX) < abs(geometry.x(for: $1.date) - fingerX) }
+            if let nearby, abs(geometry.x(for: nearby.date) - fingerX) <= Self.snapRadius {
+                target = nearby.date
+            } else {
+                target = date
+            }
         } else {
             // Without interval data only the predicted events are real; snap to them.
             guard let nearest = dayEvents.min(by: { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }) else { return }
@@ -65,6 +104,7 @@ struct TideStudyView: View {
         }
         let previous = displayed
         if target == previous { return }
+        // One tick when the selection lands on or passes a high or low.
         let crossed = dayEvents.contains { event in
             (previous < event.date && event.date <= target) || (target <= event.date && event.date < previous)
         }
@@ -119,64 +159,38 @@ struct TideStudyView: View {
             }
         }
 
-        var placedLabels: [CGRect] = []
+        // Highs and lows as rings on the curve; their times are listed once, below the chart.
         for event in dayEvents {
             let p = geometry.point(event)
             let dot = Path(ellipseIn: CGRect(x: p.x - 3.5, y: p.y - 3.5, width: 7, height: 7))
             context.fill(dot, with: .color(Palette.oceanDeep))
             context.stroke(dot, with: .color(Palette.onArt), lineWidth: 1.5)
-            let label = Text(event.kind == .high ? "H \(format.time(event.date))" : "L \(format.time(event.date))")
-                .font(TypeStyle.chartLabel.font(for: min(dynamicType, .xLarge)))
-                .foregroundStyle(Palette.onArt)
-            let resolved = context.resolve(label)
-            let labelSize = resolved.measure(in: CGSize(width: 200, height: 40))
-            let gap: CGFloat = 6 + labelSize.height / 2
-            let roomBelow = rect.maxY - p.y >= gap + labelSize.height / 2
-            let roomAbove = p.y - rect.minY + 18 >= gap + labelSize.height / 2
-            let preferAbove = event.kind == .high ? roomAbove : !roomBelow
-            let x = min(max(p.x, rect.minX + labelSize.width / 2), rect.maxX - labelSize.width / 2)
-            func frame(above: Bool) -> CGRect {
-                let y = above ? p.y - gap : p.y + gap
-                return CGRect(x: x - labelSize.width / 2 - 3, y: y - labelSize.height / 2 - 1, width: labelSize.width + 6, height: labelSize.height + 2)
-            }
-            // Avoid colliding with labels already placed (events close in time).
-            var backing = frame(above: preferAbove)
-            if placedLabels.contains(where: { $0.intersects(backing) }) {
-                let flipped = frame(above: !preferAbove)
-                guard !placedLabels.contains(where: { $0.intersects(flipped) }) else { continue } // listed below the chart anyway
-                backing = flipped
-            }
-            placedLabels.append(backing)
-            context.fill(Path(roundedRect: backing, cornerRadius: 4), with: .color(Palette.oceanDeep.opacity(0.72)))
-            context.draw(resolved, at: CGPoint(x: backing.midX, y: backing.midY))
         }
-
-        // Vertical markers pass behind the event labels instead of striking through them.
-        var markers = context
-        var open = Path(CGRect(x: rect.minX - 8, y: rect.minY - 24, width: rect.width + 16, height: rect.height + 32))
-        placedLabels.forEach { open.addRect($0.insetBy(dx: -1, dy: -1)) }
-        markers.clip(to: open, style: FillStyle(eoFill: true))
 
         if window.contains(now) {
             let x = geometry.x(for: now)
             var line = Path()
             line.move(to: CGPoint(x: x, y: rect.minY))
             line.addLine(to: CGPoint(x: x, y: rect.maxY))
-            markers.stroke(line, with: .color(Palette.onArt.opacity(0.6)), style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
+            context.stroke(line, with: .color(Palette.onArt.opacity(0.6)), style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
         }
 
-        if let selection, window.contains(selection) {
-            let x = geometry.x(for: selection)
+        // The marker: the moment being looked at, in the one accent colour. At rest it sits on
+        // now; while scrubbing it carries a full-height line.
+        let marker = Date(timeIntervalSinceReferenceDate: markerTime)
+        guard window.contains(marker) else { return }
+        let x = geometry.x(for: marker)
+        if selection != nil {
             var line = Path()
             line.move(to: CGPoint(x: x, y: rect.minY - 6))
             line.addLine(to: CGPoint(x: x, y: rect.maxY))
-            markers.stroke(line, with: .color(Palette.coral), lineWidth: 1.5)
-            if let reading = TideEngine.height(at: selection, forecast: forecast) {
-                let y = geometry.y(for: reading.heightMeters)
-                let knob = Path(ellipseIn: CGRect(x: x - 5, y: y - 5, width: 10, height: 10))
-                context.fill(knob, with: .color(Palette.coral))
-                context.stroke(knob, with: .color(.white), lineWidth: 1.5)
-            }
+            context.stroke(line, with: .color(Palette.coral), lineWidth: 1.5)
+        }
+        if let reading = TideEngine.height(at: marker, forecast: forecast) {
+            let y = geometry.y(for: reading.heightMeters)
+            let knob = Path(ellipseIn: CGRect(x: x - 5, y: y - 5, width: 10, height: 10))
+            context.fill(knob, with: .color(Palette.coral))
+            context.stroke(knob, with: .color(.white), lineWidth: 1.5)
         }
     }
 

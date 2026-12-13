@@ -25,11 +25,7 @@ struct OnboardingView: View {
 
                     HStack {
                         Spacer()
-                        Text("Original illustration")
-                            .typeStyle(.metadata)
-                            .foregroundStyle(Palette.onArt)
-                            .padding(.horizontal, 10).padding(.vertical, 5)
-                            .frostedGlass(cornerRadius: 999, frost: .caption)
+                        ProvenanceTag("Original illustration", on: .art)
                     }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)

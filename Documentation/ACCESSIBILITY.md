@@ -10,7 +10,9 @@
   to at least 70%. The illustration caption wraps. Checked at Accessibility-L on the iPhone 17e.
 - **Non-colour cues.** Rising and falling use an arrow plus a word. Highs and lows use "H"/"L"
   labels and arrows. The selection uses a vertical rule plus a readout, not colour alone.
-- **Reduce Motion.** The illustration's waterline animation is disabled.
+- **Reduce Motion.** The illustration's waterline animation is disabled, the tide arrives
+  without rolling in, day changes cross-fade instead of pushing, and the chart marker jumps
+  instead of gliding. Snapping to highs and lows stays (it is about precision, not motion).
 - **Haptics.** A single soft impact only when scrubbing crosses a real predicted extreme.
   It can be turned off in Settings.
 - **Widgets.** Each widget is one combined element with a full spoken sentence. Tinted and
