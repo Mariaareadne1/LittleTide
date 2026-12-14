@@ -1,0 +1,9 @@
+{
+  "name": "Little Tide Board",
+  "id": "little-tide-board-local",
+  "api": "1.0.0",
+  "main": "build/code.js",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": { "allowedDomains": ["none"] }
+}
