@@ -290,21 +290,17 @@ async function cleanUp() {
   const styles = await figma.getLocalTextStylesAsync();
   for (const s of styles) if (s.name.indexOf(STYLE_PREFIX) === 0) s.remove();
 
+  // Empty our pages rather than removing them: a Starter file allows only three pages, so
+  // removing and re-creating would fail once all three exist. makePage reuses them by name.
   const ours = figma.root.children.filter((p) => [BOARD_PAGE, SYSTEM_PAGE, CASE_PAGE].indexOf(p.name) >= 0);
-  const others = figma.root.children.filter((p) => ours.indexOf(p) < 0);
-  let landing = others[0];
-  if (!landing && ours.length) {
-    landing = figma.createPage();
-    landing.name = "Page 1";
-  }
-  if (ours.length) await figma.setCurrentPageAsync(landing);
-  for (const page of ours) page.remove();
+  for (const page of ours) for (const node of page.children.slice()) node.remove();
 }
 
 async function makePage(name) {
-  // Reuse an untouched starter page in a fresh file instead of leaving it empty.
+  // Reuse our own page from an earlier run, or an untouched starter page in a fresh file.
+  const own = figma.root.children.find((p) => p.name === name);
   const blank = figma.root.children.find((p) => p.children.length === 0 && /^Page \d+$/.test(p.name));
-  const page = blank || figma.createPage();
+  const page = own || blank || figma.createPage();
   page.name = name;
   await figma.setCurrentPageAsync(page);
   return page;

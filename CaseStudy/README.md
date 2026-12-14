@@ -1,16 +1,20 @@
-# Little Tide case study
+# LittleTide case study
 
 The portfolio case study, in two linked versions that share one copy:
 
-- **Web:** `site/work/littletide/index.html`, with media in `site/work/media/littletide/`.
-  It follows the case-study pattern on mariashowalter.com (`work/case-study.css`), so it
-  publishes by copying both folders into the site's `work/` folder as they are.
+- **Web:** mariashowalter.com/work/littletide/. The page lives in the site's repository
+  (`work/littletide/index.html`, with `src/pages/littletide.ts`, `src/ui/littletide-page.css`
+  and media in `public/media/littletide/`). It is built from the site's design system, the
+  same parts as its /system/ case study: one face (Mona Sans), ink on white paper, no accent
+  colour, numbered chapters, pictures with 4px corners and a hairline edge.
 - **Figma:** the "Little Tide — Case study" page, built by `Tools/FigmaBoard`, which reads
-  its copy from the web page (`Tools/FigmaBoard/case_study.py`). Edit the HTML, then run
-  `python3 Tools/FigmaBoard/build.py` and the plugin again.
+  its copy and pictures from the site's page (`Tools/FigmaBoard/case_study.py`). Edit the
+  HTML in the site's repository, then run
+
+      python3 Tools/FigmaBoard/build.py --site <checkout of the site>
+
+  and the plugin again (Figma → Main menu → Plugins → Development → Little Tide Board).
 
 Screens are the app on the iPhone 17 Pro Max simulator with the `-LTDemo curve` fixture
-(NOAA's recorded predictions for Santa Monica, Nov 16 2026). The three films were
-recorded with `xcrun simctl io … recordVideo` and encoded to 600 px H.264 at 1.4 Mbps.
-
-To preview locally, serve a copy of the site with these two folders added to `work/`.
+(NOAA's recorded predictions for Santa Monica, Nov 16 2026). The three clips were
+recorded with `xcrun simctl io … recordVideo` and encoded to 600 px H.264.

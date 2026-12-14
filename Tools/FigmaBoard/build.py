@@ -3,10 +3,13 @@
 
 Prepares downsized images from the repo (App Store screenshots, painted scenes, the
 app icon, a Home Screen capture) and the real NOAA fixture for Santa Monica, then
-reads the web case study (case_study.py), and inlines them into build/code.js with
-src/caseStudy.js and src/board.js. Run from anywhere:
+reads the case study page on mariashowalter.com from a checkout of the site
+(case_study.py: work/littletide/index.html and public/media/littletide/), and inlines them
+into build/code.js with src/caseStudy.js and src/board.js. Run from anywhere:
 
-    python3 Tools/FigmaBoard/build.py [--home-screen <png>]
+    python3 Tools/FigmaBoard/build.py [--site <site checkout>] [--home-screen <png>]
+
+--site defaults to ../moss-hero beside this repository.
 
 In Figma desktop: Plugins → Development → Import plugin from manifest… and pick
 Tools/FigmaBoard/manifest.json, then run "Little Tide Board" in a design file.
@@ -20,8 +23,7 @@ ROOT = HERE.parents[1]
 SHOTS = ROOT / "Documentation/AppStore/6.9in"
 SCENES = ROOT / "Packages/TideKit/Sources/TideUI/Scenes"
 FIXTURES = ROOT / "Packages/TideKit/Tests/TideKitTests/Fixtures"
-CASE_PAGE = ROOT / "CaseStudy/site/work/littletide/index.html"
-CASE_MEDIA = ROOT / "CaseStudy/site/work/media/littletide"
+SITE = ROOT.parent / "moss-hero"   # the site's repository, with the case study page
 PST = dt.timedelta(hours=-8)  # Nov 16 2026 is standard time in California
 FEET = 3.28084
 
@@ -46,6 +48,29 @@ def png(src, width, tmp, name):
     out = tmp / f"{name}.png"
     sips(src, out, "-s", "format", "png", "--resampleWidth", str(width))
     return base64.b64encode(out.read_bytes()).decode()
+
+
+def grid_tile(tmp):
+    """The site's graph paper as one 120px tile: a line every 24px, a heavier one every 120px,
+    ink at 1.8% and 3.6% on white (docs/design-system.md in the site's repository)."""
+    import struct, zlib
+    minor, major, size = 251, 246, 120
+    rows = b""
+    for y in range(size):
+        line = bytes(major if 0 in (x, y) else minor if x % 24 == 0 or y % 24 == 0 else 255 for x in range(size))
+        rows += b"\0" + line
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 0, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b"")
+    return base64.b64encode(png).decode()
+
+
+def case_media(media, name):
+    """A picture from the site: its .webp, or a clip's poster."""
+    for candidate in (media / f"{name}.webp", media / f"{name}-poster.webp"):
+        if candidate.exists():
+            return candidate
+    raise SystemExit(f"case study picture not found: {media}/{name}.webp")
 
 
 def tide_day():
@@ -74,6 +99,7 @@ def tide_day():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--home-screen", help="PNG of a Home Screen with Little Tide widgets")
+    ap.add_argument("--site", default=str(SITE), help="checkout of the site with work/littletide/ (default: ../moss-hero)")
     args = ap.parse_args()
     (HERE / "build").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as t:
@@ -93,10 +119,15 @@ def main():
         images["chartFill"] = jpeg(SCENES / "soCal" / "chart-fill.jpg", 1000, tmp, "cf")
         for scene in ["eastCoast", "norCal", "soCal", "hawaii", "gulf", "alaska"]:
             images[f"scene_{scene}"] = jpeg(SCENES / scene / "widget-medium-2.jpg", 660, tmp, scene)
-        case, media = case_study.read(CASE_PAGE)
+        site = pathlib.Path(args.site).expanduser()
+        page = site / "work/littletide/index.html"
+        if not page.exists():
+            raise SystemExit(f"no case study at {page}: pass --site <checkout of the site with work/littletide/>")
+        case, media = case_study.read(page)
         for name in media:
-            width = 680 if name.startswith("coast-") else 600
-            images[f"cs_{name}"] = jpeg(CASE_MEDIA / f"{name}.jpg", width, tmp, f"cs-{name}")
+            width = 760 if name.startswith("coast-") else 600
+            images[f"cs_{name}"] = jpeg(case_media(site / "public/media/littletide", name), width, tmp, f"cs-{name}")
+        images["cs_grid"] = grid_tile(tmp)
         if args.home_screen:
             images["homeScreen"] = jpeg(pathlib.Path(args.home_screen), 460, tmp, "h")
     data = {"images": images, "tide": tide_day(), "caseStudy": case}

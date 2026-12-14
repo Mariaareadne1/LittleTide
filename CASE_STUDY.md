@@ -1,6 +1,6 @@
 # Little Tide: design-engineering case study
 
-> The published version of this case study lives in `CaseStudy/` (web page and Figma page).
+> The published version of this case study is at mariashowalter.com/work/littletide/ and on the "Little Tide — Case study" page in Figma; see `CaseStudy/README.md`.
 
 A design-led iPhone utility for people who feel connected to a particular stretch of US
 coast: a painted aerial coast whose water follows NOAA's predicted tide, frosted-glass

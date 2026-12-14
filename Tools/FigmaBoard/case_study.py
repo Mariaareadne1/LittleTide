@@ -1,185 +1,177 @@
-"""Read the web case study (CaseStudy/site/work/littletide/index.html) into a flat list of
-blocks for the Figma plugin, so the web page and the Figma page share one source of copy.
+"""Read the LittleTide case study page on mariashowalter.com into a flat list of blocks for the
+Figma plugin, so the web page and the Figma page share one source of copy.
 
-Each block is a dict with a "t" (type). The order is reading order. Pictures are referred to
-by their file name in CaseStudy/site/work/media/littletide/ (a film by its poster).
+The page lives in the site's repository (work/littletide/index.html, built from the /system/
+case study's parts). Each block is a dict with a "t" (type), in reading order. Pictures are
+referred to by file stem; a clip by its poster's stem, without "-poster".
 """
 from html.parser import HTMLParser
 import pathlib
 import re
 
 SITE = "https://mariashowalter.com/work/littletide/"
+GROUPS = {"lt-shots": "shots", "lt-films": "films", "lt-coasts": "coasts", "lt-captioned": "phones"}
+CAPTURED = ("h1", "h2", "h3", "p", "dt", "dd", "th", "td", "figcaption", "strong")
+NOT_TEXT = {"chapter-no", "links"}
 
 
 def _norm(text):
-    return re.sub(r"\s+", " ", text.replace(" ", " ")).strip()
+    return re.sub(r"\s+", " ", text.replace("\u00a0", " ")).strip()
 
 
 def _media(src):
-    return pathlib.PurePosixPath(src).stem if src else None
+    return pathlib.PurePosixPath(src).stem.removesuffix("-poster") if src else None
 
 
 class _Reader(HTMLParser):
-    # (tag, class) pairs whose text becomes one block field.
-    TEXT = {"eyebrow", "cs-lede", "note", "num", "pull", "when", "tag"}
-
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.blocks = []
-        self.stack = []          # [(tag, classes)]
-        self.buf = None          # text being captured
-        self.em = None           # [start, end] of <em> inside the title
-        self.group = None        # phones / coasts / history being collected
-        self.figure = None
-        self.item = None         # rule, next row, decision column, fact
-        self.footer = None
+        self.stack = []       # [(tag, classes)]
+        self.buf = None       # text being captured, or None
+        self.group = None     # a row of pictures being collected
+        self.figure = None    # one picture in it
+        self.item = None      # a facts list, a set of rules, a table
+        self.links = None     # the footer's links
         self.href = None
-        self.strong = None       # <strong> title inside a figure caption
+        self.strong = None    # a picture's name, inside its caption
 
-    # ── helpers
     def inside(self, cls):
         return any(cls in classes for _, classes in self.stack)
 
-    def start_capture(self):
+    def within(self, tag):
+        return any(t == tag for t, _ in self.stack)
+
+    def capture(self):
         self.buf = []
+        tag, classes = self.stack[-1]
+        self.stack[-1] = (tag, classes | {"_capture"})
 
-    def end_capture(self):
-        text = _norm("".join(self.buf or []))
-        self.buf = None
-        return text
-
-    # ── parser callbacks
+    # ── opening tags
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
         classes = set((a.get("class") or "").split())
         self.stack.append((tag, classes))
-        if tag in ("script", "style"):
-            return
-        if classes & {"phones", "coasts", "history"}:
-            self.group = {"t": (classes & {"phones", "coasts", "history"}).pop(), "items": []}
-        elif "room" in classes:
-            self.blocks.append({"t": "roomStart"})
-        elif tag == "figure" and self.group is not None:
-            self.figure = {"image": None, "film": False, "alt": "", "title": "", "text": ""}
+        kind = next((GROUPS[c] for c in classes if c in GROUPS), None)
+        if kind and self.group is None:
+            columns = re.search(r"--n:\s*(\d+)", a.get("style") or "")
+            self.group = {"t": kind, "columns": int(columns.group(1)) if columns else 3, "items": []}
+            self.stack[-1] = (tag, classes | {"_group"})
+        elif tag == "img" and self.group is not None and self.group["t"] == "shots":
+            self.group["items"].append({"image": _media(a.get("src")), "alt": a.get("alt", ""), "title": "", "text": "", "film": False})
+        elif tag == "figure" and self.group is not None and self.group["t"] != "shots":
+            self.figure = {"image": None, "alt": "", "title": "", "text": "", "film": False}
         elif tag in ("img", "video") and self.figure is not None:
-            self.figure["image"] = _media(a.get("poster") if tag == "video" else a.get("src"))
-            self.figure["film"] = tag == "video"
-            self.figure["alt"] = a.get("alt") or a.get("aria-label") or ""
-        elif tag == "footer":
-            self.footer = []
-        elif tag == "a" and self.footer is not None:
-            self.href = a.get("href")
-            self.start_capture()
-        elif tag == "h1":
-            self.start_capture()
-            self.em = False  # set to a list when an <em> opens
-        elif tag == "em" and self.em is not None:
-            self.em = []
-        elif tag == "li" and ("rules" in self._parent_classes() or "next" in self._parent_classes()):
-            self.item = {"t": "rule" if "rules" in self._parent_classes() else "next"}
-        elif tag == "article" and "decision" in classes:
-            self.item = {"t": "decision", "columns": []}
-        elif tag == "div" and self.item and self.item["t"] == "decision":
-            self.item["columns"].append({"title": "", "paras": []})
-        elif tag == "dl" and "facts" in classes:
+            self.figure.update(image=_media(a.get("poster") if tag == "video" else a.get("src")),
+                               film=tag == "video", alt=a.get("alt") or a.get("aria-label") or "")
+        elif tag == "dl" and "sys-facts" in classes:
             self.item = {"t": "facts", "rows": []}
+        elif tag in ("ol", "ul") and "sys-rules" in classes:
+            self.item = {"t": "rules", "columns": 2 if "lt-two" in classes else 4, "items": []}
+            self.stack[-1] = (tag, classes | {"_item"})
+        elif tag == "li" and self.item and self.item["t"] == "rules":
+            self.item["items"].append({"title": "", "paras": []})
+        elif tag == "table":
+            self.item = {"t": "table", "head": [], "rows": []}
+        elif tag == "tr" and self.item and self.item["t"] == "table" and not self.within("thead"):
+            self.item["rows"].append([])
+        elif tag == "footer" and "site-foot" in classes:
+            self.links = []
+        elif tag == "a" and (self.links is not None or self.inside("links")):
+            self.href = a.get("href")
+            self.capture()
         elif tag == "strong" and self.figure is not None:
             self.strong = []
-        elif tag in ("h2", "h3", "dt", "dd", "strong", "figcaption", "p") or (tag == "span" and (classes & self.TEXT or self.inside("next"))):
-            if self.buf is None:
-                self.start_capture()
-                self.stack[-1] = (tag, classes | {"_capture"})
+        elif tag == "button":
+            self.stack[-1] = (tag, classes | {"_skip"})
+        elif tag in CAPTURED and self.buf is None and not classes & NOT_TEXT:
+            self.capture()
 
+    # ── closing tags
     def handle_endtag(self, tag):
         while self.stack and self.stack[-1][0] != tag:
             self.stack.pop()
         if not self.stack:
             return
         _, classes = self.stack.pop()
-        if tag == "h1":
-            title = self.end_capture()
-            em = _norm("".join(self.em or []))
-            self.blocks.append({"t": "title", "text": title, "em": em})
-            self.em = None
-        elif tag == "a" and self.footer is not None and self.buf is not None:
-            self.footer.append({"text": self.end_capture(), "href": self.href})
-        elif tag == "footer":
-            self.blocks.append({"t": "footer", "links": self.footer})
-            self.footer = None
-        elif tag == "strong" and self.strong is not None:
+        if tag == "strong" and self.strong is not None:
             self.figure["title"] = _norm("".join(self.strong))
             self.strong = None
-        elif "_capture" in classes:
-            self._captured(tag, classes, self.end_capture())
+        if "_capture" in classes:
+            text, self.buf = _norm("".join(self.buf or [])), None
+            self._captured(tag, classes, text)
         elif tag == "figure" and self.figure is not None:
             self.group["items"].append(self.figure)
             self.figure = None
-        elif classes & {"phones", "coasts", "history"} and self.group is not None:
+        elif "_group" in classes:
             self.blocks.append(self.group)
             self.group = None
-        elif "room" in classes:
-            self.blocks.append({"t": "roomEnd"})
-        elif tag in ("li", "article", "dl") and self.item and self.item["t"] in ("rule", "next", "decision", "facts"):
-            self.blocks.append(self.item)
+        elif tag in ("dl", "table") or "_item" in classes:
+            if self.item:
+                self.blocks.append(self.item)
             self.item = None
+        elif tag == "footer" and self.links is not None:
+            self.blocks.append({"t": "footer", "links": self.links})
+            self.links = None
 
     def handle_data(self, data):
-        if self.buf is not None:
+        if self.buf is not None and not self.inside("_skip"):
             self.buf.append(data)
-        if isinstance(self.em, list) and self.stack and self.stack[-1][0] == "em":
-            self.em.append(data)
         if self.strong is not None:
             self.strong.append(data)
-
-    def _parent_classes(self):
-        return self.stack[-2][1] if len(self.stack) > 1 else set()
 
     def _captured(self, tag, classes, text):
         if not text:
             return
         item, fig = self.item, self.figure
-        if tag == "strong" and fig is not None:
+        if tag == "a":
+            link = {"text": text.rstrip(" ↗→").strip(), "href": self.href}
+            if self.links is not None:
+                self.links.append(link)
+            else:
+                self.blocks.append({"t": "link", **link})
+        elif fig is not None and tag == "strong":
             fig["title"] = text
-        elif tag == "figcaption" and fig is not None:
+        elif fig is not None and tag == "figcaption":
             rest = text[len(fig["title"]):] if fig["title"] and text.startswith(fig["title"]) else text
-            fig["text"] = _norm(rest).lstrip("· ").strip()
+            fig["text"] = _norm(rest)
+        elif tag == "figcaption" and self.group is not None:
+            self.group["note"] = text
         elif item and item["t"] == "facts":
             if tag == "dt":
                 item["rows"].append([text, ""])
             elif tag == "dd" and item["rows"]:
                 item["rows"][-1][1] = text
-        elif item and item["t"] == "rule":
-            item["title" if tag == "h3" else "tag" if "tag" in classes else "text"] = text
-        elif item and item["t"] == "next":
-            item["when" if "when" in classes else "text"] = text
-        elif item and item["t"] == "decision" and item["columns"]:
-            column = item["columns"][-1]
+        elif item and item["t"] == "rules" and item["items"]:
+            rule = item["items"][-1]
             if tag == "h3":
-                column["title"] = text
+                rule["title"] = text
             else:
-                column["paras"].append(text)
-        elif "eyebrow" in classes:
+                rule["paras"].append(text)
+        elif item and item["t"] == "table":
+            if self.within("thead"):
+                item["head"].append(text)
+            elif item["rows"]:
+                item["rows"][-1].append(text)
+        elif "kicker" in classes:
             self.blocks.append({"t": "eyebrow", "text": text})
-        elif "cs-lede" in classes:
+        elif tag == "h1":
+            self.blocks.append({"t": "title", "text": text})
+        elif "sub-lede" in classes:
             self.blocks.append({"t": "lede", "text": text})
-        elif "note" in classes:
-            self.blocks.append({"t": "note", "text": text})
-        elif "pull" in classes:
+        elif "blurb" in classes:
             self.blocks.append({"t": "pull", "text": text})
-        elif "num" in classes:
-            self.blocks.append({"t": "num", "text": text})
         elif tag == "h2":
-            num = self.blocks.pop()["text"] if self.blocks and self.blocks[-1]["t"] == "num" else ""
-            self.blocks.append({"t": "h2", "num": num, "text": text})
-        elif tag == "p" and self.inside("prose"):
+            self.blocks.append({"t": "h2", "text": text})
+        elif tag == "p" and self.inside("sys-prose"):
             self.blocks.append({"t": "p", "text": text})
 
 
 def read(html_path):
-    """Blocks in reading order, and the media file names they use."""
+    """Blocks in reading order, and the media stems they use."""
     reader = _Reader()
     reader.feed(pathlib.Path(html_path).read_text())
     blocks = reader.blocks
-    media = sorted({f["image"] for b in blocks if "items" in b for f in b["items"] if f["image"]})
-    assert any(b["t"] == "title" for b in blocks) and media, "the case study page didn't parse"
+    media = sorted({f["image"] for b in blocks if b["t"] in GROUPS.values() for f in b["items"] if f["image"]})
+    assert any(b["t"] == "title" for b in blocks) and media, f"the case study page didn't parse: {html_path}"
     return {"site": SITE, "blocks": blocks}, media
