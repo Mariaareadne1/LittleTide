@@ -1,5 +1,7 @@
 # Little Tide: design-engineering case study
 
+> The published version of this case study lives in `CaseStudy/` (web page and Figma page).
+
 A design-led iPhone utility for people who feel connected to a particular stretch of US
 coast: a painted aerial coast whose water follows NOAA's predicted tide, frosted-glass
 panels over the painting, and Home Screen and Lock Screen widgets.

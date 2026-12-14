@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Little Tide — case study — Maria Showalter</title>
+<meta name="description" content="Little Tide shows the tide at your coast as a painting seen from above. The water rises and falls with NOAA's predicted tide. A design-engineering case study."/>
+<meta property="og:title" content="Little Tide — a painted window into the tide"/>
+<meta property="og:description" content="An iPhone app that shows the tide at your coast as a painting seen from above. Designed by Maria Showalter."/>
+<meta property="og:image" content="https://mariashowalter.com/work/media/littletide/home.jpg"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../case-study.css"/>
+<!-- After case-study.css: its Fraunces files are missing from the site, so these faces must be declared last to win. -->
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet"/>
+<style>
+  /* Little Tide's own colours appear only where the app does: in the ocean rooms around its screens. */
+  .lt { --ocean: #0c3e4c; --ocean-mid: #135a68; --foam: #ecebe4; --coral: #fab087; --seafoam: #99e0d6; }
+  .room { margin-top: 64px; padding: 64px 0 72px; color: var(--foam); background: radial-gradient(ellipse at 50% 0%, var(--ocean-mid) 0%, var(--ocean) 60%, #082d38 100%); }
+  .room .cs-section { padding-top: 0; }
+  .room .num { color: var(--seafoam); }
+  .room h2, .room h3 { color: #fff; }
+  .room .prose { color: rgba(236, 235, 228, 0.84); }
+  .room .prose strong { color: #fff; }
+  .room figcaption { color: rgba(236, 235, 228, 0.66); }
+  .room a { color: var(--seafoam); }
+
+  .phones { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 32px); max-width: 1000px; margin: 40px auto 0; padding: 0 24px; align-items: start; }
+  .phones figure { min-width: 0; }
+  .phone { position: relative; width: 100%; aspect-ratio: 600 / 1304; border-radius: clamp(18px, 3.2vw, 40px); overflow: hidden; background: var(--ocean); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 60px -30px rgba(0, 0, 0, 0.55); }
+  .phone img, .phone video { width: 100%; height: 100%; object-fit: cover; }
+  .phones figcaption { margin-top: 14px; }
+  .phones figcaption strong { display: block; margin-bottom: 4px; font-family: var(--serif); font-size: 1.08rem; letter-spacing: 0; color: inherit; }
+  .room .phones figcaption strong { color: #fff; }
+  .film-toggle { position: absolute; right: 10px; bottom: 10px; font: 500 10px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: #fff; background: rgba(12, 62, 76, 0.72); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px; padding: 6px 10px; cursor: pointer; backdrop-filter: blur(6px); }
+  .film-toggle:focus-visible { outline: 2px solid var(--seafoam); outline-offset: 2px; }
+
+  .story { max-width: var(--measure); margin-left: 144px; }
+  .pull { margin: 40px 0 0 144px; max-width: 26ch; font-family: var(--serif); font-style: italic; font-size: clamp(1.5rem, 3.2vw, 2.2rem); line-height: 1.2; color: var(--blue); }
+
+  .coasts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 32px; }
+  .coasts img { width: 100%; aspect-ratio: 1092 / 510; object-fit: cover; border-radius: 10px; }
+  .coasts figcaption { margin-top: 8px; }
+
+  .history { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+  .history img { width: 100%; aspect-ratio: 460 / 1000; object-fit: cover; object-position: top; border-radius: 14px; border: 1px solid var(--rule); }
+  .history figcaption strong { display: block; color: var(--black); font-family: var(--serif); font-size: 1rem; margin-bottom: 2px; }
+
+  .rules { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; margin: 32px 0 0 144px; }
+  .rules li { background: var(--white); padding: 22px 20px 24px; }
+  .rules h3 { font-family: var(--serif); font-weight: 600; font-size: 1.2rem; margin-bottom: 6px; }
+  .rules p { font-size: 14px; line-height: 1.65; color: var(--ink); }
+  .rules .tag { display: inline-block; margin-top: 10px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+  .next { margin: 32px 0 0 144px; max-width: var(--measure); list-style: none; display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  .next li { background: var(--white); padding: 16px 18px; display: grid; grid-template-columns: 110px 1fr; gap: 16px; font-size: 14.5px; line-height: 1.6; }
+  .next .when { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue); padding-top: 4px; }
+
+  @media (max-width: 860px) {
+    .story, .pull, .rules, .next { margin-left: 0; }
+    .phones { --n: 1 !important; max-width: 360px; }
+    .phones.keep2 { --n: 2 !important; max-width: none; }
+    .hero-phones figure:nth-child(3) { display: none; }
+    .coasts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .history { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rules { grid-template-columns: 1fr; }
+    .next li { grid-template-columns: 1fr; gap: 4px; }
+    .room { padding: 48px 0 56px; }
+  }
+</style>
+</head>
+<body class="lt">
+<a class="skip" href="#main">Skip to content</a>
+<nav class="cs-nav" aria-label="Site">
+  <a class="home" href="../../index.html">Maria Showalter</a>
+  <div class="links">
+    <a href="#origin">Origin</a>
+    <a href="#details">Details</a>
+    <a href="#craft">Craft</a>
+    <a href="#process">Process</a>
+    <a class="primary" href="../filo/">Filo →</a>
+  </div>
+</nav>
+
+<main id="main">
+<header class="cs-hero">
+  <span class="eyebrow">Case study · iPhone app · 2026</span>
+  <h1 class="cs-title">A painted window into the <em>tide</em>.</h1>
+  <p class="cs-lede">Little Tide shows the tide at your coast as a painting seen from above. The water in the picture rises and falls with NOAA's predicted tide, so you can tell whether the tide is out before you read a single number.</p>
+  <dl class="facts">
+    <div><dt>Role</dt><dd>The idea, product design and design engineering. Built with AI as an engineering partner.</dd></div>
+    <div><dt>Platform</dt><dd>iPhone, iOS 17 and later · SwiftUI, Metal, WidgetKit</dd></div>
+    <div><dt>Data</dt><dd>NOAA tide predictions for 3,228 US stations</dd></div>
+    <div><dt>Timeline</dt><dd>November – December 2026, ongoing</dd></div>
+    <div><dt>Status</dt><dd>In development. Not on the App Store and not yet tested with users.</dd></div>
+    <div><dt>Source</dt><dd><a href="https://github.com/Mariaareadne1/LittleTide">GitHub</a><!--FIGMA--></dd></div>
+  </dl>
+</header>
+
+<div class="phones keep2 hero-phones" style="--n:3">
+  <figure><div class="phone"><img src="../media/littletide/onboarding.jpg" fetchpriority="high" alt="Onboarding: “A little window into your coast”, over a painted beach with an Original illustration tag." width="600" height="1304"/></div></figure>
+  <figure><div class="phone"><img src="../media/littletide/home.jpg" alt="The home screen: Santa Monica's painted coast with the next high tide, 1:04 PM, on a frosted card." width="600" height="1304"/></div></figure>
+  <figure><div class="phone"><img src="../media/littletide/scrubbed.jpg" alt="The tide study scrubbed to the evening low of 0.8 feet at 9:13 PM; the painted strip above the chart shows the exposed beach." width="600" height="1304"/></div></figure>
+</div>
+<p class="note">Every screen and film on this page is the app running on the iPhone simulator with NOAA's real predictions for Santa Monica, recorded for one day, November 16, so the screens agree with each other.</p>
+
+<section class="cs-section" id="origin" aria-labelledby="s1">
+  <header><span class="num">01 — Origin</span><h2 id="s1">We missed the low tide.</h2></header>
+  <div class="prose">
+    <p>This summer in California, a friend wanted to show me the tide pools of the West Coast. By the time we got there, the water was already back over the rocks. We had missed the low tide, and there was nothing to see.</p>
+    <p>What stayed with me was that I should have known. I grew up checking the tide.</p>
+    <p>My mom is from Greece and my dad is from Michigan, so I grew up between two very different kinds of water: the lakes of Northern Michigan, and the clear water of Greek beaches, where the tide decided what the day looked like. Near my grandpa's village outside Gytheio, a town on the water in southern Greece, we would go down to the beach and wait for low tide, then search for shells and rocks to bring home. On Milos, my favorite island, there are rock formations that only show themselves completely at certain tides.</p>
+  </div>
+  <p class="pull">Little Tide is the app I wanted that day in California.</p>
+</section>
+
+<section class="cs-section" aria-labelledby="s2">
+  <header><span class="num">02 — Audience</span><h2 id="s2">For anyone with a coast they love.</h2></header>
+  <div class="prose">
+    <p>Little Tide is for anyone who lives on a coast or has a connection to water, for whatever reason. It is useful for surfers, swimmers, people heading out to the tide pools, and anyone who collects rocks and shells. It is also for people far from the coast who want to keep a piece of it on their phone. I wanted it to bring back the feeling of being there, not only the numbers.</p>
+  </div>
+</section>
+
+<section class="cs-section" aria-labelledby="s3">
+  <header><span class="num">03 — Question</span><h2 id="s3">Can you feel the tide at a glance?</h2></header>
+  <div class="prose">
+    <p>Good tide apps already exist. Tide Guide is a polished, dense instrument; Ocean Watch is free and built on NOAA data. What they share is a language of tables and charts made for planning. I wanted to ask something different: can the tide be a picture of your coast at this hour, without giving up accuracy or honesty?</p>
+    <p>So the coast is the interface. The painting is not decoration: its waterline follows NOAA's predicted level, so the picture answers <em>is it out?</em> before you read a number. Information floats on frosted glass over the water instead of living in cards on a white page.</p>
+  </div>
+</section>
+
+<section class="cs-section" aria-labelledby="s4">
+  <header><span class="num">04 — Rules</span><h2 id="s4">Four rules every screen keeps.</h2></header>
+  <div class="prose">
+    <p>I wrote these down early and held every screen to them. They are what make the app feel calm instead of busy.</p>
+  </div>
+  <ul class="rules">
+    <li><h3>One lit surface</h3><p>Only the tide right now gets a panel. Small controls get a lighter frost, and everything else sits straight on the painted water, so the eye has one place to land.</p></li>
+    <li><h3>One accent</h3><p>Coral marks the moment you are looking at: the chart marker, the selected high or low, a day other than today. Nothing else is coral, so it always means the same thing.</p></li>
+    <li><h3>One home per fact</h3><p>Times and heights live in the list. The chart draws the shape of the day with no numbers on it, and the list below it is its legend. Nothing is said twice.</p></li>
+    <li><h3>Honest by default</h3><p>Every claim that is not a NOAA number says so, in one quiet voice.</p><span class="tag">Predicted · NOAA &nbsp;·&nbsp; Illustrative waterline &nbsp;·&nbsp; Original illustration</span></li>
+  </ul>
+</section>
+
+<div class="room" id="details">
+<section class="cs-section" aria-labelledby="s5">
+  <header><span class="num">05 — Details</span><h2 id="s5">Every movement explains a change.</h2></header>
+  <div class="prose">
+    <p>Motion in Little Tide is never decoration. Each movement explains a change in the tide or in what you are looking at, and with Reduce Motion turned on, each one becomes a fade or a cut.</p>
+  </div>
+</section>
+<div class="phones" style="--n:3">
+  <figure>
+    <div class="phone"><video data-film src="../media/littletide/film-arrival.mp4" poster="../media/littletide/film-arrival.jpg" muted loop playsinline preload="metadata" width="600" height="1304" aria-label="The app opens on a dry beach, and the water rolls in to the predicted level."></video></div>
+    <figcaption><strong>The tide rolls in</strong>A coast opens on a dry beach. When the prediction arrives, the water rolls in to the predicted level over 1.6 seconds, easing out like water settling. Loading and arriving become the same moment.</figcaption>
+  </figure>
+  <figure>
+    <div class="phone"><video data-film src="../media/littletide/film-scrub.mp4" poster="../media/littletide/film-scrub.jpg" muted loop playsinline preload="metadata" width="600" height="1304" aria-label="A finger scrubs the tide curve. The marker snaps onto the evening low, and the painted strip shows the exposed beach, then it snaps back to the afternoon high."></video></div>
+    <figcaption><strong>Scrub, then snap</strong>Drag across the day and the marker rides the curve. Within 10 points of a high or low it lands exactly on NOAA's published time, with one soft haptic, so the readout says 9:13 PM, not 9:11.</figcaption>
+  </figure>
+  <figure>
+    <div class="phone"><video data-film src="../media/littletide/film-list.mp4" poster="../media/littletide/film-list.jpg" muted loop playsinline preload="metadata" width="600" height="1304" aria-label="Tapping rows in Highs and lows moves the marker along the curve; Now returns it to the present; the day pager pushes to the next day."></video></div>
+    <figcaption><strong>The list is the legend</strong>Tap a high or low and the marker glides along the curve to it instead of jumping. Tap Now and it springs back to the present. A new day pushes in from the side it lives on.</figcaption>
+  </figure>
+</div>
+</div>
+
+<section class="cs-section" id="craft" aria-labelledby="s6">
+  <header><span class="num">06 — Painting</span><h2 id="s6">Painted in code, flooded by a shader.</h2></header>
+  <div class="prose">
+    <p>Photographs would need licensing, and no photograph can show the same beach at low and high water. So the coasts are painted in code. A small generator I call ArtForge paints three layers for each coast: land, water, and a height map of the terrain. A single Metal shader floods that terrain to any predicted level, so the picture changes for a reason.</p>
+    <p>There are six coasts. Each one represents a kind of shore rather than mapping a real place, and the app says so.</p>
+  </div>
+  <div class="coasts">
+    <figure><img src="../media/littletide/coast-eastCoast.jpg" alt="Atlantic painted coast: dunes and sandbars" loading="lazy" width="1092" height="510"/><figcaption><strong>Atlantic</strong> · dunes and sandbars</figcaption></figure>
+    <figure><img src="../media/littletide/coast-norCal.jpg" alt="Northern Pacific painted coast: a rocky cove with kelp" loading="lazy" width="1092" height="510"/><figcaption><strong>Northern Pacific</strong> · rocky cove, kelp</figcaption></figure>
+    <figure><img src="../media/littletide/coast-soCal.jpg" alt="Southern California painted coast: warm sand and reefs" loading="lazy" width="1092" height="510"/><figcaption><strong>Southern California</strong> · warm sand, reefs</figcaption></figure>
+    <figure><img src="../media/littletide/coast-hawaii.jpg" alt="Hawaii painted coast: golden sand between lava rock" loading="lazy" width="1092" height="510"/><figcaption><strong>Hawaii</strong> · lava and reef</figcaption></figure>
+    <figure><img src="../media/littletide/coast-gulf.jpg" alt="Gulf and Caribbean painted coast: white sand and emerald water" loading="lazy" width="1092" height="510"/><figcaption><strong>Gulf &amp; Caribbean</strong> · white sand, emerald water</figcaption></figure>
+    <figure><img src="../media/littletide/coast-alaska.jpg" alt="Alaska painted coast: a gravel shore under a spruce bluff" loading="lazy" width="1092" height="510"/><figcaption><strong>Alaska</strong> · gravel under spruce</figcaption></figure>
+  </div>
+</section>
+
+<section class="cs-section" aria-labelledby="s7">
+  <header><span class="num">07 — Widgets</span><h2 id="s7">The same coast on your Home Screen.</h2></header>
+  <div class="prose">
+    <p>The widgets crop the coast's own painting and keep the coral now-marker on a tiny curve, so the Home Screen and the app speak the same language. There are small and medium widgets and Lock Screen faces.</p>
+  </div>
+</section>
+<div class="phones keep2" style="--n:3">
+  <figure><div class="phone"><img src="../media/littletide/widgets.jpg" alt="The Add a widget guide showing the small and medium widgets and the Lock Screen widget." loading="lazy" width="600" height="1304"/></div><figcaption>The in-app guide to adding a widget.</figcaption></figure>
+  <figure><div class="phone"><img src="../media/littletide/home-screen.jpg" alt="An iPhone Home Screen with Little Tide's small and medium widgets showing Santa Monica's painted coast." loading="lazy" width="460" height="1000"/></div><figcaption>A live Home Screen on the simulator.</figcaption></figure>
+  <figure><div class="phone"><img src="../media/littletide/highlow.jpg" alt="A station where NOAA publishes only high and low times: the chart draws stems at those times instead of a curve." loading="lazy" width="600" height="1304"/></div><figcaption>Where NOAA publishes only highs and lows, the chart draws stems, not an invented curve.</figcaption></figure>
+</div>
+
+<section class="cs-section" aria-labelledby="s8">
+  <header><span class="num">08 — Trust</span><h2 id="s8">Honest with data, measured for contrast.</h2></header>
+  <article class="decision">
+    <div>
+      <h3>Predicted, and it says so.</h3>
+      <p>Everything comes from NOAA's tide predictions and is labelled as predicted. Little Tide never claims to show the water as it is right now. Where NOAA publishes only high and low times, the app shows exactly that.</p>
+      <p>Times appear in each station's own time zone, worked out on the phone, because some of NOAA's published offsets are wrong.</p>
+    </div>
+    <div>
+      <h3>White text on a painting, checked by pixel.</h3>
+      <p>White type over a painting is a contrast risk, so the UI tests measure contrast on the rendered screen, not on design values, and fail below 4.5:1. The frosted glass carries a sea-green tint tuned against those measurements.</p>
+      <p>Layouts are checked at the largest accessibility text sizes and on the iPhone SE, and VoiceOver hears the water: “Water near the day's low.”</p>
+    </div>
+  </article>
+  <div class="prose wide">
+    <p><strong>93 package tests</strong> run against real recorded NOAA responses from the Pacific, the Atlantic across a daylight-saving change, the Gulf, Alaska and Hawaii. A live check matched NOAA's own tables at 7 of 7 stations.</p>
+  </div>
+</section>
+
+<section class="cs-section" aria-labelledby="s9">
+  <header><span class="num">09 — Iteration</span><h2 id="s9">From a pleasant picture to a useful one.</h2></header>
+  <div class="prose">
+    <p>The first version was a side view on cream paper. It was pleasant, but the picture didn't carry any information. Moving to an aerial view let the waterline do real work. Glass that refracted the painting looked impressive but read as heavy bubbles on a phone, so it became one quiet frosted material. The last pass was about intention: one lit surface, one accent, fewer words.</p>
+  </div>
+  <div class="history">
+    <figure><img src="../media/littletide/history-1.jpg" alt="First version: a side-view illustration of a headland on cream paper, above the tide details." loading="lazy" width="460" height="1000"/><figcaption><strong>Side view</strong>Pretty, but the picture said nothing.</figcaption></figure>
+    <figure><img src="../media/littletide/history-2.jpg" alt="Second version: an aerial painted coast with a glass card." loading="lazy" width="460" height="1000"/><figcaption><strong>Aerial coast</strong>The waterline starts to carry the tide.</figcaption></figure>
+    <figure><img src="../media/littletide/history-3.jpg" alt="Third version: refracting liquid glass with bright rims over the painting." loading="lazy" width="600" height="1291"/><figcaption><strong>Liquid glass</strong>Impressive, and too heavy.</figcaption></figure>
+    <figure><img src="../media/littletide/home.jpg" alt="Current version: one frosted panel, Outfit type, the painted coast." loading="lazy" width="600" height="1304"/><figcaption><strong>Today</strong>One frosted surface, one accent.</figcaption></figure>
+  </div>
+</section>
+
+<section class="cs-section" id="process" aria-labelledby="s10">
+  <header><span class="num">10 — Process</span><h2 id="s10">Designed by me, built with AI.</h2></header>
+  <div class="prose">
+    <p>Little Tide was my idea and my design. I built it with AI as an engineering partner: it wrote much of the Swift, the Metal shader and the tests, while I decided what the app should be, how it should feel, and whether each version was good enough to keep. Working this way let me spend my time where I care most, on the details a person notices.</p>
+    <p>The design system is real code. Colours, type, glass, corner radii and motion are tokens in Swift, mirrored as variables and components in Figma<!--FIGMA-PROSE-->.</p>
+  </div>
+</section>
+
+<section class="cs-section" aria-labelledby="s11">
+  <header><span class="num">11 — Next</span><h2 id="s11">What comes next.</h2></header>
+  <ul class="next">
+    <li><span class="when">Now</span><span>Adding more coasts and featured places.</span></li>
+    <li><span class="when">January</span><span>TestFlight with the people it is for: surfers, swimmers, tide-poolers and beachcombers. Checks on a real iPhone for shader cost, haptics and VoiceOver.</span></li>
+    <li><span class="when">February</span><span>Fix what testing finds, and update this page with what people actually said.</span></li>
+    <li><span class="when">Later</span><span>Coasts beyond the United States. NOAA only covers US stations, so the beaches I grew up on aren't in the app yet. I'd like that to change.</span></li>
+  </ul>
+</section>
+</main>
+
+<footer class="cs-footer">
+  <a href="https://github.com/Mariaareadne1/LittleTide">Source on GitHub →</a>
+  <a href="../filo/">Filo case study →</a>
+  <a href="../../index.html">← Home</a>
+  <span>Screens from the iPhone simulator</span>
+</footer>
+
+<script>
+  // Films play while on screen and pause when they leave it. With Reduce Motion on, they wait for a tap.
+  (function () {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('video[data-film]').forEach((video) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'film-toggle';
+      video.parentElement.appendChild(button);
+      let wanted = !still;
+      const label = () => { button.textContent = video.paused ? 'Play' : 'Pause'; button.setAttribute('aria-label', (video.paused ? 'Play ' : 'Pause ') + 'film'); };
+      video.addEventListener('play', label);
+      video.addEventListener('pause', label);
+      button.addEventListener('click', () => { wanted = video.paused; wanted ? video.play() : video.pause(); });
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting && wanted) video.play().catch(() => {}); else video.pause();
+      }, { threshold: 0.4 }).observe(video);
+      label();
+    });
+  })();
+</script>
+</body>
+</html>

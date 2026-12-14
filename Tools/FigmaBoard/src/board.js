@@ -6,7 +6,7 @@
 // shown is real: tokens come from Palette/Typography/FrostedGlass, and the tide study is
 // NOAA's recorded 15-minute prediction for Santa Monica on Mon Nov 16 2026.
 //
-// Re-running replaces only what this plugin made (its two pages, the "Little Tide"
+// Re-running replaces only what this plugin made (its three pages, with src/caseStudy.js, the "Little Tide"
 // variable collection and "Little Tide/…" text styles). build.py inlines DATA.
 
 const DATA = /*__DATA__*/null;
@@ -290,7 +290,7 @@ async function cleanUp() {
   const styles = await figma.getLocalTextStylesAsync();
   for (const s of styles) if (s.name.indexOf(STYLE_PREFIX) === 0) s.remove();
 
-  const ours = figma.root.children.filter((p) => p.name === BOARD_PAGE || p.name === SYSTEM_PAGE);
+  const ours = figma.root.children.filter((p) => [BOARD_PAGE, SYSTEM_PAGE, CASE_PAGE].indexOf(p.name) >= 0);
   const others = figma.root.children.filter((p) => ours.indexOf(p) < 0);
   let landing = others[0];
   if (!landing && ours.length) {
@@ -957,9 +957,12 @@ async function main() {
   const sys = await buildSystem(systemPage);
   const boardPage = await makePage(BOARD_PAGE);
   const board = await buildBoard(boardPage, sys);
-  // Keep the board first in the page list.
+  const casePage = await makePage(CASE_PAGE);
+  await buildCaseStudy(casePage);
+  // Keep the board first in the page list, then the case study and the system.
   figma.root.insertChild(0, boardPage);
-  figma.root.insertChild(1, systemPage);
+  figma.root.insertChild(1, casePage);
+  figma.root.insertChild(2, systemPage);
   await figma.setCurrentPageAsync(boardPage);
   figma.viewport.scrollAndZoomIntoView([board]);
   figma.closePlugin("Built the Little Tide board and design system.");

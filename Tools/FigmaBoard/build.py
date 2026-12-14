@@ -3,7 +3,8 @@
 
 Prepares downsized images from the repo (App Store screenshots, painted scenes, the
 app icon, a Home Screen capture) and the real NOAA fixture for Santa Monica, then
-inlines them into build/code.js next to src/board.js. Run from anywhere:
+reads the web case study (case_study.py), and inlines them into build/code.js with
+src/caseStudy.js and src/board.js. Run from anywhere:
 
     python3 Tools/FigmaBoard/build.py [--home-screen <png>]
 
@@ -12,11 +13,15 @@ Tools/FigmaBoard/manifest.json, then run "Little Tide Board" in a design file.
 """
 import argparse, base64, datetime as dt, json, pathlib, subprocess, tempfile
 
+import case_study
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SHOTS = ROOT / "Documentation/AppStore/6.9in"
 SCENES = ROOT / "Packages/TideKit/Sources/TideUI/Scenes"
 FIXTURES = ROOT / "Packages/TideKit/Tests/TideKitTests/Fixtures"
+CASE_PAGE = ROOT / "CaseStudy/site/work/littletide/index.html"
+CASE_MEDIA = ROOT / "CaseStudy/site/work/media/littletide"
 PST = dt.timedelta(hours=-8)  # Nov 16 2026 is standard time in California
 FEET = 3.28084
 
@@ -88,10 +93,15 @@ def main():
         images["chartFill"] = jpeg(SCENES / "soCal" / "chart-fill.jpg", 1000, tmp, "cf")
         for scene in ["eastCoast", "norCal", "soCal", "hawaii", "gulf", "alaska"]:
             images[f"scene_{scene}"] = jpeg(SCENES / scene / "widget-medium-2.jpg", 660, tmp, scene)
+        case, media = case_study.read(CASE_PAGE)
+        for name in media:
+            width = 680 if name.startswith("coast-") else 600
+            images[f"cs_{name}"] = jpeg(CASE_MEDIA / f"{name}.jpg", width, tmp, f"cs-{name}")
         if args.home_screen:
             images["homeScreen"] = jpeg(pathlib.Path(args.home_screen), 460, tmp, "h")
-    data = {"images": images, "tide": tide_day()}
-    src = (HERE / "src/board.js").read_text()
+    data = {"images": images, "tide": tide_day(), "caseStudy": case}
+    # The case study goes first so its constants exist before board.js starts main().
+    src = (HERE / "src/caseStudy.js").read_text() + "\n" + (HERE / "src/board.js").read_text()
     code = src.replace("/*__DATA__*/null", json.dumps(data))
     (HERE / "build/code.js").write_text(code)
     print(f"build/code.js {len(code) / 1e6:.2f} MB, {len(images)} images")
