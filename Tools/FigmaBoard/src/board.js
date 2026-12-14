@@ -575,17 +575,16 @@ async function buildSystem(page) {
   // Components, over the painted coast so the frost has something to blur
   sectionTitle(root, "Components", "Three surface tiers: one lit hero panel per screen, small controls, and everything else straight on the water.", y);
   y += 110;
-  const stage = frame(root, "Component stage", 80, y, 2240, 640, { radius: 32, fills: [imagePaint("heroArt") || solid(HEX.oceanMid)] });
-  rect(stage, "scrim", 0, 0, 2240, 640, [gradient([[0, HEX.oceanDeep, 0], [1, HEX.oceanDeep, 0.55]], true)], 0);
-  const tags = makeProvenanceTag(stage, 60, 60);
-  const more = makeMoreButton(stage, 60, 200);
-  const now = makeNowButton(stage, 124, 202);
-  const pager = makeDayPager(stage, 220, 202);
-  const card = makeTideCard(stage, 60, 300, tags);
+  const stage = frame(root, "Component stage", 80, y, 2240, 640, { radius: 32, fills: [gradient([[0, HEX.oceanMid, 1], [1, HEX.oceanDeep, 1]])] });
+  // The painted coast at its own resolution behind the glass, so the frost has something to blur.
+  rect(stage, "Painted coast", 36, 60, 470, 544, [imagePaint("heroArt") || solid(HEX.oceanMid)], 24);
+  const tags = makeProvenanceTag(stage, 60, 92);
+  const more = makeMoreButton(stage, 76, 236);
+  const now = makeNowButton(stage, 140, 238);
+  const pager = makeDayPager(stage, 236, 238);
+  const card = makeTideCard(stage, 76, 340, tags);
   const rows = makeEventRow(stage, 600, 60);
-  text(stage, "ProvenanceTag · plain / art", { size: 13, weight: 450, x: 60, y: 30, opacity: 0.9 });
-  text(stage, "Control · More, Now, DayPager", { size: 13, weight: 450, x: 60, y: 172, opacity: 0.9 });
-  text(stage, "TideCard · hero", { size: 13, weight: 450, x: 60, y: 272, opacity: 0.9 });
+  text(stage, "On the painted coast · ProvenanceTag, Control (More, Now, DayPager), TideCard", { size: 13, weight: 450, x: 36, y: 30, opacity: 0.9 });
   text(stage, "EventRow · default / selected", { size: 13, weight: 450, x: 600, y: 30, opacity: 0.9 });
 
   // Number tokens
@@ -735,15 +734,15 @@ function colourTile(board, y0) {
   tileLabel(t, "Colour", true);
   const rows = COLOR_TOKENS.filter((c) => c.key !== "sheetRow");
   rows.forEach((c, i) => {
-    const y = 76 + i * 70;
-    const chip = rect(t, c.name, 32, y, 48, 48, [solid(c.hex, c.alpha)], 14);
+    const y = 70 + i * 64;
+    const chip = rect(t, c.name, 32, y, 44, 44, [solid(c.hex, c.alpha)], 14);
     chip.strokes = [solid(HEX.ink, 0.14)];
     chip.strokeWeight = 1;
     chip.strokeAlign = "INSIDE";
     if (c.hex === HEX.white) chip.fills = [solid(HEX.oceanDeep), solid(c.hex, c.alpha)];
-    text(t, c.code.replace("Palette.", ""), { size: 17, weight: 500, color: HEX.ink, x: 96, y: y + 2 });
-    text(t, c.alpha < 1 ? `#${c.hex} · ${Math.round(c.alpha * 100)} %` : `#${c.hex}`, { size: 14, weight: 450, color: HEX.inkSoft, x: 96, y: y + 26 });
-    text(t, c.role, { size: 14, weight: 350, color: HEX.inkSoft, x: 270, y: y + 14, width: 250 });
+    text(t, c.code.replace("Palette.", ""), { size: 17, weight: 500, color: HEX.ink, x: 92, y: y + 1 });
+    text(t, c.alpha < 1 ? `#${c.hex} · ${Math.round(c.alpha * 100)} %` : `#${c.hex}`, { size: 14, weight: 450, color: HEX.inkSoft, x: 92, y: y + 24 });
+    text(t, c.role, { size: 14, weight: 350, color: HEX.inkSoft, x: 262, y: y + 12, width: 254 });
   });
 }
 
@@ -766,7 +765,7 @@ function typeTile(board, styles, y0) {
 
 function surfacesTile(board, sys, y0) {
   const t = tile(board, "Surfaces", PAD, y0, 740, 560, [imagePaint("scene_soCal") || solid(HEX.oceanMid)]);
-  rect(t, "scrim", 0, 0, 740, 560, [gradient([[0, HEX.oceanDeep, 0.15], [0.55, HEX.oceanDeep, 0.45], [1, HEX.oceanDeep, 0.9]], true)]);
+  rect(t, "scrim", 0, 0, 740, 560, [gradient([[0, HEX.oceanDeep, 0.12], [0.5, HEX.oceanDeep, 0.35], [0.6, HEX.oceanDeep, 0.86], [1, HEX.oceanDeep, 0.94]], true)]);
   tileLabel(t, "Surfaces · one lit panel per screen");
 
   const card = sys.card.createInstance();
@@ -862,22 +861,27 @@ function coastsTile(board, y0) {
 function widgetsTile(board, y0) {
   const t = tile(board, "Widgets", PAD, y0, 740, 460, [gradient([[0, HEX.oceanMid, 1], [1, HEX.oceanDeep, 1]])]);
   tileLabel(t, "Home Screen and Lock Screen");
+  const h = 360;
+  let x = 32;
   const guide = imagePaint("widgetGuide");
   if (guide) {
-    const h = 380, w = Math.round(h * 1320 / 1520);
-    const r = rect(t, "Widget guide", 32, 64, w, h, [guide], 22);
+    const w = Math.round(h * 1320 / 1900);
+    const r = rect(t, "Widget guide", x, 72, w, h, [guide], 22);
     r.strokes = [solid(HEX.white, 0.14)];
     r.strokeWeight = 1;
+    x += w + 20;
   }
   const home = imagePaint("homeScreen");
   if (home) {
-    const r = rect(t, "Live Home Screen", 400, 64, 175, 380, [home], 26);
+    const w = Math.round(h * 460 / 1000);
+    const r = rect(t, "Live Home Screen", x, 72, w, h, [home], 26);
     r.strokes = [solid(HEX.white, 0.14)];
     r.strokeWeight = 1;
+    x += w + 28;
   }
-  const nx = home ? 600 : 400;
-  text(t, "Same art, same voice", { size: 16, weight: 500, x: nx, y: 72 });
-  text(t, "Widgets crop the coast's own painting and keep the coral now-marker on a tiny curve.", { size: 14, weight: 350, opacity: 0.82, x: nx, y: 98, width: 740 - nx - 32, line: 20 });
+  text(t, "Same art, same voice", { size: 17, weight: 500, x, y: 80 });
+  text(t, "Small, medium and Lock Screen widgets crop the coast's own painting and keep the coral now-marker on a tiny curve.", { size: 14, weight: 350, opacity: 0.82, x, y: 108, width: 740 - x - 32, line: 21 });
+  text(t, "Right: a live Home Screen on the QA simulator.", { size: 13, weight: 350, opacity: 0.6, x, y: 400, width: 740 - x - 32 });
 }
 
 function numbersTile(board, y0) {
@@ -946,6 +950,8 @@ async function buildBoard(page, sys) {
 async function main() {
   if (!DATA) throw new Error("Run build.py first: the board's images and NOAA data are inlined there.");
   await loadFonts();
+  // dynamic-page documents load pages lazily; makePage reads every page's children.
+  await figma.loadAllPagesAsync();
   await cleanUp();
   const systemPage = await makePage(SYSTEM_PAGE);
   const sys = await buildSystem(systemPage);

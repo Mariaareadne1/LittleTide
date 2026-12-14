@@ -81,8 +81,8 @@ def main():
             "onboarding": jpeg(SHOTS / "06-01-onboarding.jpg", 600, tmp, "e"),
             # The painted coast from onboarding, below the status bar and above the card.
             "heroArt": jpeg(SHOTS / "06-01-onboarding.jpg", 900, tmp, "f", crop=(1200, 1320, 300, 0)),
-            # "Add a widget": the two Home Screen widgets and the Lock Screen widget.
-            "widgetGuide": jpeg(SHOTS / "04-42-widget-guide.jpg", 600, tmp, "g", crop=(1520, 1320, 340, 0)),
+            # "Add a widget": both Home Screen widgets and the Lock Screen widget.
+            "widgetGuide": jpeg(SHOTS / "04-42-widget-guide.jpg", 600, tmp, "g", crop=(1900, 1320, 340, 0)),
             "icon": png(ROOT / "LittleTide/Resources/Assets.xcassets/AppIcon.appiconset/icon-light.png", 240, tmp, "i"),
         }
         images["chartFill"] = jpeg(SCENES / "soCal" / "chart-fill.jpg", 1000, tmp, "cf")
